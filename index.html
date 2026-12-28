@@ -57,9 +57,9 @@
     <p class="sub">Як розподіляються ваші бали і наскільки вони збігаються з рейтингом IMDb.</p>
     <div class="grid g2">
       <div class="card"><h3>Розподіл оцінок</h3><p class="hint">Скільки разів ви поставили кожен бал</p><div class="chart" id="chRating"></div></div>
-      <div class="card"><h3>Ваша оцінка мінус оцінка IMDb</h3><p class="hint">Праворуч ви щедріші за IMDb, ліворуч суворіші</p><div class="chart" id="chDiff"></div></div>
+      <div class="card"><h3>Різниця між вашою оцінкою та IMDb</h3><p class="hint">0 означає, що оцінки майже збіглися. Праворуч ваша вища, ліворуч нижча.</p><div class="chart" id="chDiff"></div></div>
     </div>
-    <div class="card"><h3>Середня оцінка IMDb для кожного вашого бала</h3><p class="hint">Який рейтинг мають тайтли, що отримали від вас 1, 2 … 10</p><div class="chart" id="chVsImdb" style="height:260px"></div></div>
+    <div class="card"><h3>Як IMDb оцінює те, чому ви поставили 1, 2 … 10</h3><p class="hint">Жовта лінія показує середній рейтинг IMDb. Якби оцінки збігалися, вона йшла б по сірій.</p><div class="chart" id="chVsImdb" style="height:260px"></div></div>
     <div class="card"><h3>Кожен тайтл: ваша оцінка й IMDb</h3><p class="hint">Одна точка на тайтл, розмір залежить від кількості голосів. Над діагоналлю те, що ви оцінили вище за IMDb. Клік відкриває картку, колесо миші змінює масштаб.</p><div class="chart" id="chScatter" style="height:520px"></div></div>
     <div class="card"><h3>Фільми, серіали, мультфільми</h3><p class="hint">Середня оцінка: ваша й IMDb</p><div class="chart" id="chCats" style="height:260px"></div></div>
   </section>
@@ -67,12 +67,12 @@
   <section id="time">
     <h2>Хронологія</h2>
     <p class="sub">Коли ви ставили оцінки і фільми яких років дивитеся.</p>
-    <div class="card"><h3>Оцінки за місяцями</h3><p class="hint" id="timeHint">Дата, коли оцінку поставлено на IMDb</p><div class="chart" id="chMonths"></div></div>
+    <div class="card"><h3>Оцінки за місяцями</h3><p class="hint" id="timeHint"></p><div class="chart" id="chMonths"></div></div>
     <div class="card"><h3>Рік виходу</h3><p class="hint">Висота показує кількість тайтлів. Синій: оцінки року вищі за вашу середню, червоний: нижчі.</p><div class="chart" id="chYears"></div></div>
     <div class="card"><h3>Десятиліття</h3><p class="hint">Кількість і середня оцінка</p><div class="decades" id="decades"></div></div>
     <div class="grid g2">
       <div class="card"><h3>Дні тижня</h3><p class="hint" id="wdHint">Коли ви ставите оцінки</p><div class="chart" id="chWeekday" style="height:260px"></div></div>
-      <div class="card"><h3>Рекорди активності</h3><p class="hint">Без днів масового перенесення оцінок</p><div class="tiles" id="activityTiles"></div></div>
+      <div class="card"><h3>Рекорди активності</h3><p class="hint">Не враховано дні, коли ви додавали понад 25 оцінок одразу</p><div class="tiles" id="activityTiles"></div></div>
     </div>
   </section>
 
@@ -103,10 +103,10 @@
 
   <section id="compare">
     <h2>Порівняння з IMDb</h2>
-    <p class="sub">У чому ви суворіші за інших глядачів, а в чому щедріші.</p>
+    <p class="sub">Чим ваші оцінки відрізняються від оцінок інших глядачів.</p>
     <div class="card">
       <div class="toolbar split">
-        <div><h3>Ваша оцінка мінус IMDb за групами</h3><p class="hint">Середня різниця для груп з 5+ тайтлами</p></div>
+        <div><h3>Де ви щедріші за IMDb, а де суворіші</h3><p class="hint">Середня різниця між вашою оцінкою та IMDb. Лише групи, де є хоча б 5 тайтлів.</p></div>
         <div class="seg" id="cmpSeg"><button data-v="genre" aria-pressed="true">Жанри</button><button data-v="country" aria-pressed="false">Країни</button><button data-v="decade" aria-pressed="false">Десятиліття</button><button data-v="lang" aria-pressed="false">Мови</button></div>
       </div>
       <div class="chart" id="chCompare" style="height:480px"></div>
@@ -148,35 +148,35 @@
         <button data-v="best" aria-pressed="false">Найвища оцінка</button>
         <button data-v="worst" aria-pressed="false">Найнижча оцінка</button>
       </div>
-      <label id="minLbl">від скількох тайтлів <input type="number" id="minCount" min="1" max="30" value="3" style="width:64px"></label>
-      <label id="leadLbl"><input type="checkbox" id="leadOnly"> лише головні ролі (топ-5 у титрах)</label>
+      <label id="minLbl">не менше тайтлів: <input type="number" id="minCount" min="1" max="30" value="3" style="width:64px"></label>
+      <label id="leadLbl"><input type="checkbox" id="leadOnly"> лише головні ролі (перші 5 у титрах)</label>
     </div>
     <div class="people" id="peopleGrid"></div>
     <button class="more-btn" id="peopleMore">Показати ще</button>
-    <div class="card"><h3>Карта людей</h3><p class="hint"></p><div class="chart" id="chPeople" style="height:340px"></div></div>
+    <div class="card"><h3>Як часто бачите і як оцінюєте</h3><p class="hint"></p><div class="chart" id="chPeople" style="height:340px"></div></div>
   </section>
 
   <section id="duos">
     <h2>Тандеми</h2>
     <p class="sub">Люди, які найчастіше працюють разом у тому, що ви дивитеся.</p>
     <div class="grid g3">
-      <div class="card"><h3>Акторські дуети</h3><p class="hint">Разом у перших 10 рядках титрів</p><ul class="rank-list duos" id="duoActors"></ul></div>
-      <div class="card"><h3>Режисер і його актор</h3><p class="hint">Актор у перших 10 рядках титрів фільму режисера</p><ul class="rank-list duos" id="duoDirActor"></ul></div>
-      <div class="card"><h3>Режисер і композитор</h3><p class="hint">Спільні фільми</p><ul class="rank-list duos" id="duoDirComp"></ul></div>
+      <div class="card"><h3>Акторські дуети</h3><p class="hint">Обоє серед перших 10 акторів у титрах</p><ul class="rank-list duos" id="duoActors"></ul></div>
+      <div class="card"><h3>Режисер і його актор</h3><p class="hint">Актор серед перших 10 у титрах</p><ul class="rank-list duos" id="duoDirActor"></ul></div>
+      <div class="card"><h3>Режисер і композитор</h3><p class="hint">Кількість спільних фільмів</p><ul class="rank-list duos" id="duoDirComp"></ul></div>
     </div>
   </section>
 
   <section id="franchises">
     <h2>Франшизи</h2>
     <p class="sub">Кіноколекції з TMDB, у яких ви бачили хоча б два фільми.</p>
-    <div class="toolbar"><div class="seg" id="frSort"><button data-v="count" aria-pressed="true">Найбільше переглядів</button><button data-v="best" aria-pressed="false">Найвища оцінка</button><button data-v="worst" aria-pressed="false">Найнижча оцінка</button></div></div>
+    <div class="toolbar"><div class="seg" id="frSort"><button data-v="count" aria-pressed="true">Найбільше фільмів</button><button data-v="best" aria-pressed="false">Найвища оцінка</button><button data-v="worst" aria-pressed="false">Найнижча оцінка</button></div></div>
     <div class="franchises" id="frGrid"></div>
     <button class="more-btn" id="frMore">Показати ще</button>
   </section>
 
   <section id="money">
     <h2>Гроші й канали</h2>
-    <p class="sub">Бюджети й касові збори фільмів з TMDB (є не для всіх), а також телеканали та стримінги серіалів.</p>
+    <p class="sub">Бюджети й касові збори фільмів, а також канали, де виходили серіали. TMDB знає суми не для всіх фільмів.</p>
     <div class="tiles" id="moneyTiles"></div>
     <div class="grid g2">
       <div class="card"><h3>Бюджет і ваша оцінка</h3><p class="hint">Середні оцінки за бюджетом фільму</p><div class="chart" id="chBudget"></div></div>
@@ -185,7 +185,7 @@
     <div class="grid g3">
       <div class="card"><h3>Найдорожчі</h3><p class="hint">Бюджет</p><ul class="rank-list" id="topBudget"></ul></div>
       <div class="card"><h3>Касові хіти</h3><p class="hint">Світові збори</p><ul class="rank-list" id="topRevenue"></ul></div>
-      <div class="card"><h3>Не окупилися</h3><p class="hint">Збори менші за бюджет (без стримінгових прем’єр)</p><ul class="rank-list" id="flops"></ul></div>
+      <div class="card"><h3>Не окупилися</h3><p class="hint">Зібрали в прокаті менше, ніж коштували. Без фільмів, що вийшли одразу на стримінгах.</p><ul class="rank-list" id="flops"></ul></div>
     </div>
   </section>
 
@@ -214,7 +214,7 @@
     </div>
     <div class="grid g2">
       <div class="card"><h3>Оцінка й тривалість</h3><p class="hint">Середні оцінки за тривалістю фільму</p><div class="chart" id="chRuntimeAvg"></div></div>
-      <div class="card"><h3>Найдовші серіали</h3><p class="hint">Найбільше серій (за TMDB; не обов'язково всі переглянуті)</p><ul class="rank-list" id="marathons"></ul></div>
+      <div class="card"><h3>Найдовші серіали</h3><p class="hint">Скільки серій вийшло загалом, а не скільки ви переглянули</p><ul class="rank-list" id="marathons"></ul></div>
     </div>
   </section>
 
@@ -281,36 +281,27 @@ function renderOverview() {
   $("#heroCountLbl").textContent = plural(n, ["оцінка", "оцінки", "оцінок"]) + " на IMDb";
   $("#heroAvg").textContent = fmt1(avg);
   const dates = T.map((t) => t.d).sort();
-  $("#heroSpan").textContent = n ? `з ${fmtDate(dates[0])} по ${fmtDate(dates[dates.length - 1])}` : "";
+  $("#heroSpan").textContent = n ? `перша ${fmtDate(dates[0])}, остання ${fmtDate(dates[dates.length - 1])}` : "";
 
-  const films = T.filter((t) => !SERIES.has(t.cat) && t.rt);
-  const minutes = films.reduce((s, t) => s + t.rt, 0);
-  const series = T.filter((t) => SERIES.has(t.cat));
-  const withImdb = T.filter((t) => t.ir != null);
-  const diff = mean(withImdb.map((t) => t.diff));
-  const countries = new Set(T.flatMap((t) => t.c));
-  const genres = groupBy(T, (t) => t.g).sort((a, b) => b.n - a.n);
-  const favGenre = groupBy(T, (t) => t.g).filter((g) => g.n >= 10).sort((a, b) => b.avg - a.avg)[0];
-  const decades = groupBy(T, (t) => [t.y ? Math.floor(t.y / 10) * 10 : null]).sort((a, b) => b.n - a.n)[0];
-  const tens = T.filter((t) => t.r === 10).length;
-  const castSet = new Set(T.flatMap((t) => t.cast || []));
-  const yrs = T.map((t) => t.y).filter(Boolean);
+  const films = T.filter((t) => !SERIES.has(t.cat) && t.rt), hours = Math.round(films.reduce((s, t) => s + t.rt, 0) / 60), daysN = Math.round(hours / 24);
+  const most = (keysOf) => groupBy(T, keysOf).sort((a, b) => b.n - a.n)[0];
+  const rating = most((t) => [t.r]), decade = most((t) => [t.y ? Math.floor(t.y / 10) * 10 : null]), actor = most((t) => t.cast || []);
+  const countries = groupBy(T, (t) => t.c).sort((a, b) => b.n - a.n);
+  const oldest = T.filter((t) => t.y).sort((a, b) => a.y - b.y)[0];
   const tiles = [
-    { lbl: "Часу у фільмах", val: `${fmtN(Math.round(minutes / 60))} год`, note: `≈ ${fmtN(Math.round(minutes / 60 / 24))} ${plural(Math.round(minutes / 60 / 24), ["доба", "доби", "діб"])} без перерви` },
-    { lbl: "Серіалів", val: fmtN(series.length), note: series.length ? `${pl(series.reduce((s, t) => s + (t.episodes || 0), 0), ["серія", "серії", "серій"])} загалом` : "" },
-    { lbl: "Порівняно з IMDb", val: signed(diff), note: diff >= 0 ? "ви в середньому щедріші" : "ви в середньому суворіші" },
-    { lbl: "Медіана оцінок", val: fmt1(median(T.map((t) => t.r))), note: `IMDb: ${fmt1(mean(withImdb.map((t) => t.ir)))} у середньому` },
-    { lbl: "Десяток", val: fmtN(tens), note: n ? `${fmt1(tens / n * 100)}% усіх оцінок` : "" },
-    { lbl: "Країн", val: fmtN(countries.size), note: "країни виробництва" },
-    { lbl: "Найчастіший жанр", val: genres[0]?.k || "—", note: genres[0] ? pl(genres[0].n, W_TITLE) : "" },
-    { lbl: "Улюблений жанр", val: favGenre?.k || "—", note: favGenre ? `середня ${fmt1(favGenre.avg)}` : "" },
-    { lbl: "Головне десятиліття", val: decades ? `${decades.k}-ті` : "—", note: decades ? pl(decades.n, W_TITLE) : "" },
-    { lbl: "Акторів на екрані", val: fmtN(castSet.size), note: "у перших 20 рядках титрів" },
-    { lbl: "Найстаріший", val: yrs.length ? String(Math.min(...yrs)) : "—", note: oldest() },
+    hours && { lbl: "Час за фільмами", val: pl(hours, ["година", "години", "годин"]), note: daysN ? `це ${pl(daysN, ["доба", "доби", "діб"])} без перерви` : "" },
+    seriesTile(T),
+    imdbTile(T),
+    rating && { lbl: "Найчастіша оцінка", val: String(rating.k), note: `поставили ${pl(rating.n, ["раз", "рази", "разів"])}` },
+    topRatingsTile(T),
+    ...genreTiles(T, 10),
+    countries.length && { lbl: "Країни виробництва", val: fmtN(countries.length), note: `найчастіше ${country(countries[0].k)}` },
+    decade && { lbl: "Найчастіше десятиліття", val: `${decade.k}-ті`, note: `${pl(decade.n, W_TITLE)} того часу` },
+    actor && actor.n > 1 && { lbl: "Найчастіший актор", val: person(actor.k)[0], note: `у ${fmtN(actor.n)} ${plural(actor.n, ["тайтлі", "тайтлах", "тайтлах"])}`, pid: actor.k },
+    oldest && { lbl: "Найстаріший тайтл", val: String(oldest.y), note: oldest.t, id: oldest.id },
   ];
-  $("#tiles").innerHTML = tiles.map((t) => `<div class="tile"><div class="lbl">${t.lbl}</div><div class="val${String(t.val).length > 12 ? " long" : ""}">${esc(t.val)}</div><div class="note">${esc(t.note)}</div></div>`).join("");
+  $("#tiles").innerHTML = tilesHtml(tiles);
 }
-function oldest() { const t = [...T].filter((t) => t.y).sort((a, b) => a.y - b.y)[0]; return t ? t.t : ""; }
 
 // ---------- Графіки ----------
 function renderCharts() {
@@ -363,8 +354,8 @@ function renderCharts() {
   }
   const mMap = new Map(months.map((g) => [g.k, g]));
   const peak = [...months].sort((a, b) => b.n - a.n)[0];
-  $("#timeHint").textContent = "Дата, коли оцінку поставлено на IMDb" + (peak && peak.n > T.length * 0.3 ? `. Пік у ${MONTHS_SHORT[+peak.k.slice(5) - 1]} ${peak.k.slice(0, 4)} (${pl(peak.n, ["оцінка", "оцінки", "оцінок"])}) — схоже на масове перенесення оцінок; шкала логарифмічна.` : "");
   const useLog = peak && peak.n > 20 * median(months.map((g) => g.n));
+  $("#timeHint").textContent = "Скільки оцінок ви ставили щомісяця" + (peak && peak.n > T.length * 0.3 ? `. Найбільше у ${peak.k.slice(5)}.${peak.k.slice(0, 4)}: ${fmtN(peak.n)}.${useLog ? " Щоб решту місяців було видно, шкала нерівномірна: кожна поділка вдесятеро більша за попередню." : ""}` : "");
   chart("chMonths").setOption({
     grid: { left: 44, right: 12, top: 20, bottom: 28 },
     tooltip: tooltip({ trigger: "axis", axisPointer: { type: "shadow", shadowStyle: { color: C.grid, opacity: .5 } }, formatter: (p) => { const g = mMap.get(allMonths[p[0].dataIndex]); const [y, m] = allMonths[p[0].dataIndex].split("-"); return `<b>${MONTHS_SHORT[+m - 1]} ${y}</b><br>${g ? `${pl(g.n, ["оцінка", "оцінки", "оцінок"])} · середня ${fmt1(g.avg)}` : "немає оцінок"}`; } }),
@@ -662,7 +653,7 @@ function dayGroups(list) { return groupBy(list, (t) => [t.d]); }
 function renderActivity() {
   const days = dayGroups(T), bulk = days.filter((g) => g.n > BULK);
   const real = T.filter((t) => !bulk.some((g) => g.k === t.d));
-  $("#wdHint").textContent = bulk.length ? `Без ${pl(bulk.length, ["дня", "днів", "днів"])} масового перенесення (${pl(bulk.reduce((s, g) => s + g.n, 0), ["оцінка", "оцінки", "оцінок"])})` : "Коли ви ставите оцінки";
+  $("#wdHint").textContent = bulk.length ? `Коли ви ставите оцінки. Не враховано дні, коли ви додавали понад ${BULK} оцінок одразу.` : "Коли ви ставите оцінки";
   const wd = groupBy(real, (t) => [(new Date(t.d + "T12:00").getDay() + 6) % 7]);
   const wdm = new Map(wd.map((g) => [g.k, g]));
   chart("chWeekday").setOption({
@@ -685,12 +676,12 @@ function renderActivity() {
   const months = groupBy(real, (t) => [t.d.slice(0, 7)]).sort((a, b) => b.n - a.n);
   const ym = (k) => `${MONTHS_SHORT[+k.slice(5, 7) - 1]} ${k.slice(0, 4)}`;
   const tiles = [
-    { lbl: "Рекорд за день", val: top ? pl(top.n, ["оцінка", "оцінки", "оцінок"]) : "—", note: top ? fmtDate(top.k) : "" },
-    { lbl: "Найдовша серія днів", val: best ? pl(best, ["день", "дні", "днів"]) : "—", note: best > 1 ? `до ${fmtDate(bestEnd)}` : "поспіль з оцінками" },
-    { lbl: "Найактивніший місяць", val: months[0] ? ym(months[0].k) : "—", note: months[0] ? pl(months[0].n, ["оцінка", "оцінки", "оцінок"]) : "" },
-    { lbl: "Днів з оцінками", val: fmtN(realDays.length), note: realDays.length ? `у середньому ${fmt1(real.length / realDays.length)} за день` : "" },
+    top && { lbl: "Рекорд за день", val: pl(top.n, ["оцінка", "оцінки", "оцінок"]), note: fmtDate(top.k) },
+    best > 1 && { lbl: "Найбільше днів поспіль", val: pl(best, ["день", "дні", "днів"]), note: `з оцінками щодня, до ${fmtDate(bestEnd)}` },
+    months[0] && { lbl: "Найактивніший місяць", val: ym(months[0].k), note: pl(months[0].n, ["оцінка", "оцінки", "оцінок"]) },
+    realDays.length && { lbl: "Днів з оцінками", val: fmtN(realDays.length), note: `у такий день у середньому ${fmt1(real.length / realDays.length)} оцінки` },
   ];
-  $("#activityTiles").innerHTML = tiles.map((t) => `<div class="tile"><div class="lbl">${t.lbl}</div><div class="val${String(t.val).length > 12 ? " long" : ""}">${esc(t.val)}</div><div class="note">${esc(t.note)}</div></div>`).join("");
+  $("#activityTiles").innerHTML = tilesHtml(tiles);
 }
 
 // ---------- Підсумки років ----------
@@ -704,14 +695,14 @@ function renderYears() {
   const g = top(groupBy(Y, (t) => t.g)), c = top(groupBy(Y, (t) => t.c)), a = top(groupBy(Y, (t) => (t.cast || []).slice(0, 10)));
   const fresh = Y.filter((t) => t.y && String(t.y) >= String(+state.year - 1));
   const tiles = [
-    { lbl: "Оцінок", val: fmtN(Y.length), note: `середня ${fmt1(mean(Y.map((t) => t.r)))}` },
-    { lbl: "9 і 10", val: fmtN(Y.filter((t) => t.r >= 9).length), note: "найвищі оцінки" },
-    { lbl: "Жанр року", val: g?.k || "—", note: g ? pl(g.n, W_TITLE) : "" },
-    { lbl: "Країна року", val: c ? country(c.k) : "—", note: c ? pl(c.n, W_TITLE) : "" },
-    { lbl: "Актор року", val: a && a.n > 1 ? person(a.k)[0] : "—", note: a && a.n > 1 ? pl(a.n, W_TITLE) : "", pid: a && a.n > 1 ? a.k : null },
-    { lbl: "Нове кіно", val: fmtN(fresh.length), note: `тайтлів ${+state.year - 1}–${state.year} років випуску` },
+    { lbl: "Оцінки", val: fmtN(Y.length), note: `середня ${fmt1(mean(Y.map((t) => t.r)))}` },
+    topRatingsTile(Y),
+    g && { lbl: "Найчастіший жанр", val: g.k, note: pl(g.n, W_TITLE) },
+    c && { lbl: "Найчастіша країна", val: country(c.k), note: pl(c.n, W_TITLE) },
+    a && a.n > 1 && { lbl: "Найчастіший актор", val: person(a.k)[0], note: pl(a.n, W_TITLE), pid: a.k },
+    { lbl: "Нове на момент перегляду", val: fmtN(fresh.length), note: `вийшли у ${+state.year - 1}–${state.year}` },
   ];
-  $("#yearTiles").innerHTML = tiles.map((t) => `<div class="tile${t.pid != null ? " click" : ""}"${t.pid != null ? ` role="button" tabindex="0" data-pid="${t.pid}"` : ""}><div class="lbl">${t.lbl}</div><div class="val${String(t.val).length > 12 ? " long" : ""}">${esc(t.val)}</div><div class="note">${esc(t.note)}</div></div>`).join("");
+  $("#yearTiles").innerHTML = tilesHtml(tiles);
 
   const days = new Map(dayGroups(Y).map((g) => [g.k, g]));
   const seq = C.seq;
@@ -840,12 +831,12 @@ function renderMoney() {
   const sumB = withB.reduce((s, t) => s + t.bud, 0), sumR = withR.reduce((s, t) => s + t.rev, 0);
   const priciest = [...withB].sort((a, b) => b.bud - a.bud)[0];
   const tiles = [
-    { lbl: "Сумарний бюджет", val: money(sumB), note: `${pl(withB.length, ["фільм", "фільми", "фільмів"])} з відомим бюджетом` },
-    { lbl: "Сумарні збори", val: money(sumR), note: `${pl(withR.length, ["фільм", "фільми", "фільмів"])} з відомими зборами` },
-    { lbl: "Середній бюджет", val: withB.length ? money(sumB / withB.length) : "—", note: `медіана ${withB.length ? money(median(withB.map((t) => t.bud))) : "—"}` },
-    { lbl: "Найдорожчий", val: priciest ? money(priciest.bud) : "—", note: priciest?.t || "" },
+    withB.length && { lbl: "Сумарний бюджет", val: money(sumB), note: `${pl(withB.length, ["фільм", "фільми", "фільмів"])}, для яких він відомий` },
+    withR.length && { lbl: "Сумарні збори", val: money(sumR), note: `${pl(withR.length, ["фільм", "фільми", "фільмів"])}, для яких вони відомі` },
+    withB.length && { lbl: "Типовий бюджет", val: money(median(withB.map((t) => t.bud))), note: "половина фільмів дешевша, половина дорожча" },
+    priciest && { lbl: "Найдорожчий фільм", val: money(priciest.bud), note: priciest.t, id: priciest.id },
   ];
-  $("#moneyTiles").innerHTML = tiles.map((t) => `<div class="tile"><div class="lbl">${t.lbl}</div><div class="val${String(t.val).length > 12 ? " long" : ""}">${esc(t.val)}</div><div class="note">${esc(t.note)}</div></div>`).join("");
+  $("#moneyTiles").innerHTML = tilesHtml(tiles);
   const B = (a, b) => (t) => t.bud >= a && t.bud < b;
   compareBars("chBudget", bucketize(withB, [["< $5 млн", B(0, 5e6)], ["5–20", B(5e6, 2e7)], ["20–50", B(2e7, 5e7)], ["50–100", B(5e7, 1e8)], ["100–200", B(1e8, 2e8)], ["$200 млн+", B(2e8, Infinity)]]));
   $("#topBudget").innerHTML = [...withB].sort((a, b) => b.bud - a.bud).slice(0, 10).map((t, i) => titleLi(t, i, money(t.bud))).join("");

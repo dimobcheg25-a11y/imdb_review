@@ -6,7 +6,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt1 = (x) => x == null || isNaN(x) ? "—" : x.toLocaleString("uk-UA", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const fmtN = (x) => x.toLocaleString("uk-UA");
-const signed = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + fmt1(Math.abs(x));
+const signed = (x) => { const v = Math.round(x * 10) / 10; return (v > 0 ? "+" : v < 0 ? "−" : "") + fmt1(Math.abs(v)); };
 function plural(n, [one, few, many]) {
   const m10 = n % 10, m100 = n % 100;
   if (m10 === 1 && m100 !== 11) return one;
@@ -119,6 +119,38 @@ function fmtDate(d) { const [y, m, dd] = d.split("-"); return `${+dd} ${MONTHS[+
 
 const colName = (i) => D.collections[i].replace(/\s*[|(:–-]?\s*(колекція|збірка)\)?\s*$/i, "").replace(/^(колекція|збірка)\s*/i, "");
 
+// ---------- Показники ----------
+// Плитка: lbl — що це, val — значення, note — пояснення. Порожні (null) не показуємо.
+function tilesHtml(tiles) {
+  return tiles.filter(Boolean).map((t) => {
+    const link = t.pid != null ? ` data-pid="${t.pid}"` : t.id ? ` data-id="${t.id}"` : "";
+    return `<div class="tile${link ? " click" : ""}"${link ? ` role="button" tabindex="0"${link}` : ""}><div class="lbl">${esc(t.lbl)}</div><div class="val${String(t.val).length > 11 ? " long" : ""}">${esc(t.val)}</div><div class="note">${esc(t.note)}</div></div>`;
+  }).join("");
+}
+function imdbTile(list) {
+  const a = list.filter((t) => t.ir != null); if (!a.length) return null;
+  const round = (x) => Math.round(x * 10) / 10; // різницю рахуємо з показаних чисел, щоб вони сходилися
+  const me = round(mean(a.map((t) => t.r))), im = round(mean(a.map((t) => t.ir))), d = round(me - im);
+  return { lbl: "Ваші оцінки й IMDb", val: d ? `на ${fmt1(Math.abs(d))} ${d > 0 ? "вищі" : "нижчі"}` : "однакові", note: `у середньому ви ставите ${fmt1(me)}, на IMDb ${fmt1(im)}` };
+}
+function topRatingsTile(list) {
+  const tens = list.filter((t) => t.r === 10).length, nines = list.filter((t) => t.r === 9).length;
+  if (!tens && !nines) return null;
+  return { lbl: "Дев’ятки й десятки", val: fmtN(tens + nines), note: [tens && pl(tens, ["десятка", "десятки", "десяток"]), nines && pl(nines, ["дев’ятка", "дев’ятки", "дев’яток"])].filter(Boolean).join(" і ") };
+}
+function genreTiles(list, min) {
+  const gs = groupBy(list, (t) => t.g), top = [...gs].sort((a, b) => b.n - a.n)[0], best = gs.filter((g) => g.n >= min).sort((a, b) => b.avg - a.avg)[0];
+  return [
+    top && { lbl: "Найчастіший жанр", val: top.k, note: `${fmtN(top.n)} з ${pl(list.length, ["тайтла", "тайтлів", "тайтлів"])}` },
+    best && { lbl: "Жанр, який оцінюєте найвище", val: best.k, note: `${pl(best.n, W_TITLE)}, середня ${fmt1(best.avg)}` },
+  ];
+}
+function seriesTile(list) {
+  const n = list.filter((t) => SERIES.has(t.cat)).length;
+  if (!n || n === list.length) return null;
+  return { lbl: "Серіали", val: fmtN(n), note: list.some((t) => t.cat === "anim_series") ? "разом з анімаційними" : "" };
+}
+
 // ---------- Постери ----------
 function pcard(t, extra) {
   return `<div class="pcard" role="button" tabindex="0" data-id="${t.id}"><div class="img">${t.p ? poster(t.p) : `<div class="noimg">${esc(t.t)}</div>`}${badge(t.r)}${extra ? `<span class="extra">${extra}</span>` : ""}</div><div class="t">${esc(t.t)}</div><div class="y">${t.y || ""} · ${esc(t.cats)}</div></div>`;
@@ -135,7 +167,7 @@ function openTitle(id) {
   const kv = (k, v) => v ? `<div class="kv"><b>${k}:</b> ${v}</div>` : "";
   $("#dlgBody").innerHTML = `<div class="dlg-title"><div class="pimg">${t.p ? `<img src="${IMG}w342${t.p}" alt="">` : ""}</div><div>
     <h2>${esc(t.t)}</h2>${t.ot && t.ot !== t.t ? `<div class="orig">${esc(t.ot)}</div>` : ""}
-    <div class="facts"><span>Ваша оцінка ${badge(t.r)}</span>${t.ir ? `<span class="imdb">${fmt1(t.ir)} · ${fmtN(t.v)} гол.</span>` : ""}<span style="color:var(--muted)">оцінено ${fmtDate(t.d)}</span></div>
+    <div class="facts"><span>Ваша оцінка ${badge(t.r)}</span>${t.ir ? `<span class="imdb">${fmt1(t.ir)} · ${pl(t.v, ["голос", "голоси", "голосів"])}</span>` : ""}<span style="color:var(--muted)">оцінено ${fmtDate(t.d)}</span></div>
     ${kv("Рік", t.y)}${kv("Тип", esc(t.cats))}${kv("Жанри", esc(t.g.join(", ")))}
     ${kv("Країни", t.c.map((c) => flag(c) + esc(country(c))).join(", "))}${kv("Мова", t.l ? esc(language(t.l)) : "")}
     ${kv("Тривалість", t.rt ? `${t.rt} хв${SERIES.has(t.cat) ? " (серія)" : ""}` : "")}

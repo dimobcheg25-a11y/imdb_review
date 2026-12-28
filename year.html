@@ -37,11 +37,11 @@
 
   <section id="charts">
     <div class="grid g2">
-      <div class="card"><h3>Місяць за місяцем</h3><p class="hint">Тайтли за місяцем оцінки. Сезони, які ви позначили переглянутими, стоять на місяці виходу. Наведіть, щоб побачити тайтли.</p><div class="chart" id="chMonths"></div></div>
-      <div class="card"><h3>Що саме дивилися</h3><p class="hint">Частка кожного типу й середня оцінка</p><div class="chart" id="chCats"></div></div>
+      <div class="card"><h3>Місяць за місяцем</h3><p class="hint">Скільки тайтлів ви оцінили щомісяця і яка їхня середня оцінка. Позначені вами сезони стоять на місяці виходу. Наведіть, щоб побачити назви.</p><div class="chart" id="chMonths"></div></div>
+      <div class="card"><h3>Що саме дивилися</h3><p class="hint">Кількість тайтлів кожного типу і ваша середня оцінка</p><div class="chart" id="chCats"></div></div>
     </div>
     <div class="grid g2">
-      <div class="card"><h3>Розподіл оцінок</h3><p class="hint">Новинки, нові сезони й старіше</p><div class="chart" id="chRatings" style="height:280px"></div></div>
+      <div class="card"><h3>Розподіл оцінок</h3><p class="hint">Скільки разів ви поставили кожен бал</p><div class="chart" id="chRatings" style="height:280px"></div></div>
       <div class="card"><h3>Рік виходу й ваша оцінка</h3><p class="hint">Одна точка на тайтл, розмір залежить від голосів на IMDb. Серіали з новим сезоном стоять на році сезону. Клік відкриває картку.</p><div class="chart" id="chScatter" style="height:280px"></div></div>
     </div>
   </section>
@@ -56,7 +56,7 @@
 
   <section id="list">
     <h2 id="listTitle">Усі оцінки</h2>
-    <p class="sub">Новинками вважаємо тайтли цього року й серіали, що отримали новий сезон (за датами TMDB).</p>
+    <p class="sub">Новинка вперше вийшла цього року. Новий сезон з’явився в серіалу, що почався раніше. Дати виходу з TMDB.</p>
     <div class="filters" id="filters">
       <div class="chips" id="catChips"></div>
       <div class="toolbar">
@@ -98,7 +98,7 @@
 <script>
 "use strict";
 const MONTHS_NOM = ["Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень", "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень"];
-const KINDS = { new: "Новинка року", season: "Новий сезон", old: "Старіше" };
+const KINDS = { new: "Новинки", season: "Нові сезони", old: "Вийшло раніше" };
 const KIND_COLOR = () => ({ new: C.s3, season: C.s1, old: C.axis });
 
 const years = [...new Set(D.titles.map((t) => +t.d.slice(0, 4)))].sort((a, b) => b - a);
@@ -220,7 +220,7 @@ function renderControls() {
   $("#catChips").querySelectorAll(".chip").forEach((b) => b.onclick = () => { state.cat = b.dataset.k; state.shown = 60; renderAll(); });
 
   const sc = Y.filter(inCat), nNew = sc.filter((t) => t.nov.kind !== "old").length;
-  const scopes = [["all", "Усі тайтли", sc.length], ["new", `Лише новинки ${state.year}`, nNew], ["old", "Лише старіші", sc.length - nNew]];
+  const scopes = [["all", "Усі тайтли", sc.length], ["new", "Новинки й нові сезони", nNew], ["old", "Вийшло раніше", sc.length - nNew]];
   $("#scopeSeg").innerHTML = scopes.map(([k, l, n]) => `<button data-v="${k}" aria-pressed="${state.scope === k}">${l} <span class="n">${n}</span></button>`).join("");
   $("#scopeSeg").querySelectorAll("button").forEach((b) => b.onclick = () => { state.scope = b.dataset.v; state.shown = 60; renderAll(); });
 
@@ -244,32 +244,26 @@ function renderOverview(F) {
   $("#heroCount").textContent = fmtN(n);
   $("#heroCountLbl").textContent = `${plural(n, W_TITLE)} у ${state.year}`;
   $("#heroAvg").textContent = fmt1(avg);
-  const nNew = F.filter((t) => t.nov.kind === "new").length, nSeason = F.filter((t) => t.nov.kind === "season").length;
-  $("#heroNote").textContent = n ? `${fmtN(nNew + nSeason)} з них — новинки ${state.year} (${fmt1((nNew + nSeason) / n * 100)}%)` : "";
+  $("#heroNote").textContent = n < Y.length ? `Враховано лише вибране у фільтрах: ${fmtN(n)} з ${fmtN(Y.length)}` : "";
 
-  const films = F.filter((t) => !SERIES.has(t.cat) && t.rt), minutes = films.reduce((s, t) => s + t.rt, 0);
-  const series = F.filter((t) => SERIES.has(t.cat));
-  const withI = F.filter((t) => t.ir != null), diff = mean(withI.map((t) => t.diff));
-  const avgOf = (k) => { const a = F.filter((t) => t.nov.kind === k); return a.length ? fmt1(mean(a.map((t) => t.r))) : "—"; };
-  const top = [...F].sort((a, b) => b.r - a.r || (b.ir ?? 0) - (a.ir ?? 0))[0];
-  const genre = groupBy(F, (t) => t.g).sort((a, b) => b.n - a.n)[0];
-  const favGenre = groupBy(F, (t) => t.g).filter((g) => g.n >= 3).sort((a, b) => b.avg - a.avg)[0];
+  const count = (k) => F.filter((t) => t.nov.kind === k).length;
+  const nNew = count("new"), nSeason = count("season"), nOld = count("old");
+  const films = F.filter((t) => !SERIES.has(t.cat) && t.rt), hours = Math.round(films.reduce((s, t) => s + t.rt, 0) / 60);
   const busiest = groupBy(F, (t) => [t.d.slice(5, 7)]).sort((a, b) => b.n - a.n)[0];
-  const oldest = [...F].filter((t) => t.y).sort((a, b) => a.y - b.y)[0];
+  const oldest = F.filter((t) => t.y && t.nov.kind === "old").sort((a, b) => a.y - b.y)[0];
   const tiles = [
-    { lbl: `Новинки ${state.year}`, val: fmtN(nNew), note: `середня ${avgOf("new")}` },
-    { lbl: "Нові сезони", val: fmtN(nSeason), note: nSeason ? `серіали, що стартували раніше · середня ${avgOf("season")}` : "серіалів, що продовжилися" },
-    { lbl: "Старіше", val: fmtN(F.filter((t) => t.nov.kind === "old").length), note: `середня ${avgOf("old")}` },
-    { lbl: "Годин у фільмах", val: fmtN(Math.round(minutes / 60)), note: pl(films.length, ["фільм", "фільми", "фільмів"]) + " з тривалістю" },
-    { lbl: "Серіалів", val: fmtN(series.length), note: series.length ? `${fmtN(series.reduce((s, t) => s + (t.nov.seasons.reduce((a, x) => a + (x[2] || 0), 0)), 0))} серій у сезонах ${state.year}` : "" },
-    { lbl: "Порівняно з IMDb", val: withI.length ? signed(diff) : "—", note: diff >= 0 ? "ви щедріші" : "ви суворіші" },
-    { lbl: "Найкраще", val: top?.t || "—", note: top ? `ваша ${top.r}${top.ir ? ` · IMDb ${fmt1(top.ir)}` : ""}` : "", id: top?.id },
-    { lbl: "Найчастіший жанр", val: genre?.k || "—", note: genre ? pl(genre.n, W_TITLE) : "" },
-    { lbl: "Улюблений жанр", val: favGenre?.k || "—", note: favGenre ? `середня ${fmt1(favGenre.avg)} · ${pl(favGenre.n, W_TITLE)}` : "жанри з 3+ тайтлами" },
-    { lbl: "Найактивніший місяць", val: busiest ? MONTHS_NOM[+busiest.k - 1] : "—", note: busiest ? pl(busiest.n, W_TITLE) : "" },
-    { lbl: "Найстаріший", val: oldest ? String(oldest.y) : "—", note: oldest?.t || "", id: oldest?.id },
+    nNew && { lbl: `Новинки ${state.year}`, val: fmtN(nNew), note: "вперше вийшли цього року" },
+    nSeason && { lbl: "Нові сезони", val: fmtN(nSeason), note: "у серіалів, що почалися раніше" },
+    nOld && { lbl: "Вийшло раніше", val: fmtN(nOld), note: `до ${state.year} року` },
+    hours && { lbl: "Час за фільмами", val: pl(hours, ["година", "години", "годин"]), note: `${pl(films.length, ["фільм", "фільми", "фільмів"])}, разом із мультфільмами` },
+    seriesTile(F),
+    imdbTile(F),
+    topRatingsTile(F),
+    ...genreTiles(F, 5),
+    busiest && { lbl: "Найактивніший місяць", val: MONTHS_NOM[+busiest.k - 1], note: pl(busiest.n, W_TITLE) },
+    oldest && { lbl: "Найстаріший тайтл", val: String(oldest.y), note: oldest.t, id: oldest.id },
   ];
-  $("#tiles").innerHTML = tiles.map((t) => `<div class="tile${t.id ? " click" : ""}"${t.id ? ` role="button" tabindex="0" data-id="${t.id}"` : ""}><div class="lbl">${t.lbl}</div><div class="val${String(t.val).length > 12 ? " long" : ""}">${esc(t.val)}</div><div class="note">${esc(t.note)}</div></div>`).join("");
+  $("#tiles").innerHTML = tilesHtml(tiles);
 }
 
 // ---------- Графіки ----------
@@ -303,8 +297,8 @@ function renderCharts(F) {
   chart("chCats").setOption({
     title: { text: fmtN(F.length), subtext: plural(F.length, W_TITLE), left: "26%", top: "40%", textAlign: "center", textStyle: { color: C.text, fontSize: 24, fontWeight: 500 }, subtextStyle: { color: C.muted, fontSize: 12 }, itemGap: 2 },
     tooltip: tooltip({ formatter: (p) => `<b>${p.name}</b><br>${pl(p.value, W_TITLE)} · ${fmt1(p.percent)}%<br>середня ${fmt1(cats[p.dataIndex].avg)}` }),
-    legend: { orient: "vertical", left: "54%", top: "middle", itemWidth: 10, itemHeight: 10, textStyle: { color: C.text2, fontSize: 12 },
-      formatter: (name) => { const g = cats.find((c) => c.k === name); return `${name}  ${g.n} · ${fmt1(g.avg)}`; } },
+    legend: { orient: "vertical", left: "54%", top: "middle", itemWidth: 10, itemHeight: 10, itemGap: 14, textStyle: { color: C.text2, fontSize: 12, lineHeight: 17 },
+      formatter: (name) => { const g = cats.find((c) => c.k === name); return `${name}\n${g.n}, середня ${fmt1(g.avg)}`; } },
     series: [{ type: "pie", radius: ["44%", "70%"], center: ["26%", "50%"], avoidLabelOverlap: true, itemStyle: { borderColor: C.surface, borderWidth: 2 },
       label: { show: false }, labelLine: { show: false },
       data: cats.map((g, i) => ({ name: g.k, value: g.n, itemStyle: { color: palette[i % palette.length] } })) }],
