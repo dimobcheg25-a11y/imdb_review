@@ -37,13 +37,21 @@
 
   <section id="charts">
     <div class="grid g2">
-      <div class="card"><h3>Місяць за місяцем</h3><p class="hint">Скільки оцінок поставлено щомісяця: новинки року, нові сезони і старіше. Наведіть, щоб побачити тайтли.</p><div class="chart" id="chMonths"></div></div>
+      <div class="card"><h3>Місяць за місяцем</h3><p class="hint">Тайтли за місяцем оцінки. Сезони, які ви позначили переглянутими, стоять на місяці виходу. Наведіть, щоб побачити тайтли.</p><div class="chart" id="chMonths"></div></div>
       <div class="card"><h3>Що саме дивилися</h3><p class="hint">Частка кожного типу й середня оцінка</p><div class="chart" id="chCats"></div></div>
     </div>
     <div class="grid g2">
       <div class="card"><h3>Розподіл оцінок</h3><p class="hint">Новинки, нові сезони й старіше</p><div class="chart" id="chRatings" style="height:280px"></div></div>
       <div class="card"><h3>Рік виходу й ваша оцінка</h3><p class="hint">Одна точка на тайтл, розмір залежить від голосів на IMDb. Серіали з новим сезоном стоять на році сезону. Клік відкриває картку.</p><div class="chart" id="chScatter" style="height:280px"></div></div>
     </div>
+  </section>
+
+  <section id="seasons">
+    <h2>Нові сезони</h2>
+    <p class="sub" id="seasonsSub"></p>
+    <div class="seasons" id="seasonsGrid"></div>
+    <p class="upd-msg err" id="seasonsErr" role="alert"></p>
+    <button class="more-btn" id="seasonsMore"></button>
   </section>
 
   <section id="list">
@@ -85,11 +93,11 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.6.0/echarts.min.js"></script>
 <script src="data.js"></script>
+<script src="watched.js"></script>
 <script src="common.js"></script>
 <script>
 "use strict";
 const MONTHS_NOM = ["Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень", "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень"];
-const W_RATING = ["оцінка", "оцінки", "оцінок"];
 const KINDS = { new: "Новинка року", season: "Новий сезон", old: "Старіше" };
 const KIND_COLOR = () => ({ new: C.s3, season: C.s1, old: C.axis });
 
@@ -97,14 +105,18 @@ const years = [...new Set(D.titles.map((t) => +t.d.slice(0, 4)))].sort((a, b) =>
 const params = new URLSearchParams(location.search);
 const state = {
   year: years.includes(+params.get("y")) ? +params.get("y") : years[0],
-  cat: "all", scope: "all", view: "grid", sort: "d:-1", shown: 60,
+  cat: "all", scope: "all", view: "grid", sort: "d:-1", shown: 60, seasonsShown: 12,
 };
-let Y = [];  // оцінки обраного року з полем novelty
+let Y = [];  // тайтли обраного року з полем nov: оцінені цього року + серіали з позначеними новими сезонами
+let WATCHED = window.WATCHED || {};
+const now = new Date();
+const TODAY = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+const seasonsIn = (t, y) => (t.sl || []).filter((s) => s[1].startsWith(String(y)) && s[1] <= TODAY);
 
 // Чи є тайтл новинкою року: вийшов цього року, або серіал отримав цього року новий сезон.
 function novelty(t, y) {
   const ys = String(y);
-  const seasons = (t.sl || []).filter((s) => s[1].startsWith(ys));
+  const seasons = seasonsIn(t, y);
   if (t.y === y || (t.rd || "").startsWith(ys)) {
     // Серіал, що стартував раніше в році, але має ще й наступні сезони цього ж року — теж новинка.
     return { kind: "new", seasons, rel: seasons[0]?.[1] || t.rd || ys };
@@ -126,19 +138,61 @@ function tagOf(t) {
 function renderYearSeg() {
   $("#yearSeg").innerHTML = years.map((y) => `<button data-v="${y}" aria-pressed="${y === state.year}">${y}</button>`).join("");
   $("#yearSeg").querySelectorAll("button").forEach((b) => b.onclick = () => {
-    state.year = +b.dataset.v; state.shown = 60;
+    state.year = +b.dataset.v; state.shown = 60; state.seasonsShown = 12;
     history.replaceState(null, "", `?y=${state.year}`);
     selectYear();
   });
 }
 function selectYear() {
   Y = D.titles.filter((t) => t.d.startsWith(String(state.year)));
+  // Копія, щоб не зіпсувати справжню дату оцінки: рік і місяць беремо з виходу сезону.
+  Y.push(...seasonCandidates().filter(isWatched).map((t) => ({ ...t, rated: t.d, d: seasonsIn(t, state.year).at(-1)[1] })));
   Y.forEach((t) => { t.nov = novelty(t, state.year); t.rel = t.nov.rel; });
   document.title = `Мій ${state.year}`;
   $("#pageTitle").textContent = `Мій ${state.year}`;
-  $("#listTitle").textContent = `Усі оцінки за ${state.year}`;
-  renderYearSeg(); renderAll();
+  $("#listTitle").textContent = `Усе за ${state.year}`;
+  renderYearSeg(); renderSeasons(); renderAll();
 }
+
+// ---------- Нові сезони серіалів, оцінених раніше ----------
+// IMDb зберігає одну оцінку на серіал, тож перегляд нового сезону позначаємо вручну.
+const isWatched = (t) => (WATCHED[t.id] || []).includes(state.year);
+function seasonCandidates() {
+  return D.titles.filter((t) => SERIES.has(t.cat) && +t.d.slice(0, 4) < state.year && seasonsIn(t, state.year).length);
+}
+const seasonText = (ss) => ss.length > 1 ? `Сезони ${ss[0][0]}–${ss.at(-1)[0]}` : `Сезон ${ss[0][0]}`;
+function renderSeasons() {
+  const list = seasonCandidates().sort((a, b) => seasonsIn(b, state.year).at(-1)[1].localeCompare(seasonsIn(a, state.year).at(-1)[1]));
+  $("#seasons").hidden = !list.length;
+  const online = location.protocol !== "file:";
+  $("#seasonsSub").textContent = `Ці серіали ви оцінили раніше, а у ${state.year} в них вийшов новий сезон. Позначте переглянуті, і вони потраплять у статистику року.`
+    + (online ? "" : " Щоб змінювати позначки, відкрийте дашборд через dashboard.cmd.");
+  $("#seasonsGrid").innerHTML = list.slice(0, state.seasonsShown).map((t) => {
+    const ss = seasonsIn(t, state.year), s = ss.at(-1), img = s[3] || t.p, on = isWatched(t);
+    return `<div class="season"><div class="open" role="button" tabindex="0" data-id="${t.id}"><div class="th">${img ? poster(img, "w92") : ""}</div>
+      <div><div class="nm">${esc(t.t)}</div><div class="y">${seasonText(ss)} · ${+s[1].slice(8)} ${MONTHS[+s[1].slice(5, 7) - 1]}</div></div></div>
+      <button class="mark" data-mark="${t.id}" aria-pressed="${on}" aria-label="Переглянуто: ${esc(t.t)}"${online ? "" : " disabled"}>${on ? "✓ Переглянуто" : "Переглянуто?"}</button></div>`;
+  }).join("");
+  const left = list.length - state.seasonsShown;
+  $("#seasonsMore").hidden = left <= 0;
+  $("#seasonsMore").textContent = `Показати ще (${left})`;
+}
+$("#seasonsMore").onclick = () => { state.seasonsShown = Infinity; renderSeasons(); };
+$("#seasonsGrid").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-mark]"); if (!b) return;
+  const id = b.dataset.mark;
+  b.disabled = true; $("#seasonsErr").textContent = "";
+  try {
+    const r = await fetch("/api/watched", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, year: state.year, on: b.getAttribute("aria-pressed") !== "true" }) });
+    if (!r.ok) throw new Error();
+    WATCHED = await r.json();
+    selectYear();
+    $(`[data-mark="${id}"]`)?.focus({ preventScroll: true });
+  } catch {
+    b.disabled = false;
+    $("#seasonsErr").textContent = "Не вдалося зберегти позначку. Перевірте, чи відкрите вікно dashboard.cmd.";
+  }
+});
 
 // ---------- Фільтри ----------
 function inCat(t) { return state.cat === "all" || t.cat === state.cat; }
@@ -181,7 +235,7 @@ function fillStatic() {
 function renderOverview(F) {
   const n = F.length, avg = mean(F.map((t) => t.r));
   $("#heroCount").textContent = fmtN(n);
-  $("#heroCountLbl").textContent = `${plural(n, W_RATING)} у ${state.year}`;
+  $("#heroCountLbl").textContent = `${plural(n, W_TITLE)} у ${state.year}`;
   $("#heroAvg").textContent = fmt1(avg);
   const nNew = F.filter((t) => t.nov.kind === "new").length, nSeason = F.filter((t) => t.nov.kind === "season").length;
   $("#heroNote").textContent = n ? `${fmtN(nNew + nSeason)} з них — новинки ${state.year} (${fmt1((nNew + nSeason) / n * 100)}%)` : "";
@@ -205,7 +259,7 @@ function renderOverview(F) {
     { lbl: "Найкраще", val: top?.t || "—", note: top ? `ваша ${top.r}${top.ir ? ` · IMDb ${fmt1(top.ir)}` : ""}` : "", id: top?.id },
     { lbl: "Найчастіший жанр", val: genre?.k || "—", note: genre ? pl(genre.n, W_TITLE) : "" },
     { lbl: "Улюблений жанр", val: favGenre?.k || "—", note: favGenre ? `середня ${fmt1(favGenre.avg)} · ${pl(favGenre.n, W_TITLE)}` : "жанри з 3+ тайтлами" },
-    { lbl: "Найактивніший місяць", val: busiest ? MONTHS_NOM[+busiest.k - 1] : "—", note: busiest ? pl(busiest.n, W_RATING) : "" },
+    { lbl: "Найактивніший місяць", val: busiest ? MONTHS_NOM[+busiest.k - 1] : "—", note: busiest ? pl(busiest.n, W_TITLE) : "" },
     { lbl: "Найстаріший", val: oldest ? String(oldest.y) : "—", note: oldest?.t || "", id: oldest?.id },
   ];
   $("#tiles").innerHTML = tiles.map((t) => `<div class="tile${t.id ? " click" : ""}"${t.id ? ` role="button" tabindex="0" data-id="${t.id}"` : ""}><div class="lbl">${t.lbl}</div><div class="val${String(t.val).length > 12 ? " long" : ""}">${esc(t.val)}</div><div class="note">${esc(t.note)}</div></div>`).join("");
@@ -225,8 +279,8 @@ function renderCharts(F) {
     legend: { top: 0, left: 0, itemWidth: 10, itemHeight: 10, textStyle: { color: C.text2, fontSize: 12 } },
     tooltip: tooltip({ trigger: "axis", axisPointer: { type: "shadow", shadowStyle: { color: C.grid, opacity: .5 } }, formatter: (p) => {
       const m = months[p[0].dataIndex], items = F.filter((t) => +t.d.slice(5, 7) === m).sort((a, b) => b.r - a.r);
-      if (!items.length) return `<b>${MONTHS_NOM[m - 1]}</b><br>немає оцінок`;
-      return `<b>${MONTHS_NOM[m - 1]}</b> · ${pl(items.length, W_RATING)} · середня ${fmt1(mean(items.map((t) => t.r)))}<br>` +
+      if (!items.length) return `<b>${MONTHS_NOM[m - 1]}</b><br>нічого`;
+      return `<b>${MONTHS_NOM[m - 1]}</b> · ${pl(items.length, W_TITLE)} · середня ${fmt1(mean(items.map((t) => t.r)))}<br>` +
         items.slice(0, 12).map((t) => `<span style="color:${KC[t.nov.kind]}">●</span> ${t.r} · ${esc(t.t)}`).join("<br>") + (items.length > 12 ? `<br>… ще ${items.length - 12}` : "");
     } }),
     xAxis: { type: "category", data: months.map((m) => MONTHS_SHORT[m - 1]), ...axisCommon(), splitLine: { show: false } },
@@ -265,7 +319,7 @@ function renderCharts(F) {
   const maxV = Math.max(1, ...pts.map((t) => t.v || 0));
   chart("chScatter").setOption({
     grid: { left: 36, right: 16, top: 16, bottom: 28 },
-    tooltip: tooltip({ formatter: (p) => { const t = byId.get(p.data[2]); const tg = tagOf(t); return `<b>${esc(t.t)}</b> ${t.y || ""}${tg ? ` · ${tg.text}` : ""}<br>Ви: <b>${t.r}</b>${t.ir ? ` · IMDb ${fmt1(t.ir)}` : ""}`; } }),
+    tooltip: tooltip({ formatter: (p) => { const t = pts.find((x) => x.id === p.data[2]); const tg = tagOf(t); return `<b>${esc(t.t)}</b> ${t.y || ""}${tg ? ` · ${tg.text}` : ""}<br>Ви: <b>${t.r}</b>${t.ir ? ` · IMDb ${fmt1(t.ir)}` : ""}`; } }),
     xAxis: { type: "value", min: (v) => Math.floor(v.min) - 1, max: (v) => Math.ceil(v.max) + 1, minInterval: 1, ...axisCommon(), axisLabel: { color: C.muted, formatter: (v) => Number.isInteger(v) ? v : "" } },
     yAxis: { type: "value", min: 0, max: 10.5, interval: 2, ...axisCommon() },
     series: ["new", "season", "old"].map((k) => ({ name: KINDS[k], type: "scatter",
@@ -290,7 +344,7 @@ function sortList(list) {
 function ycard(t) {
   const tg = tagOf(t);
   return `<div class="pcard" role="button" tabindex="0" data-id="${t.id}"><div class="img">${t.p ? poster(t.p) : `<div class="noimg">${esc(t.t)}</div>`}${badge(t.r)}${tg ? `<span class="tag ${tg.cls}">${tg.text}</span>` : ""}${t.ir ? `<span class="extra">IMDb ${fmt1(t.ir)}</span>` : ""}</div>
-    <div class="t">${esc(t.t)}</div><div class="y">${t.y || ""} · ${esc(t.cats)} · ${t.d.slice(8)}.${t.d.slice(5, 7)}</div></div>`;
+    <div class="t">${esc(t.t)}</div><div class="y">${t.y || ""} · ${esc(t.cats)} · ${t.rated ? "вихід " : ""}${t.d.slice(8)}.${t.d.slice(5, 7)}</div></div>`;
 }
 function yrow(t) {
   const tg = tagOf(t);
@@ -300,7 +354,7 @@ function yrow(t) {
     <td><div class="tt">${esc(t.t)}</div>${t.ot && t.ot !== t.t ? `<div class="ot">${esc(t.ot)}</div>` : ""}</td>
     <td>${tg ? `<span class="ttag ${tg.cls}">${tg.text}</span>` : ""}</td>
     <td class="num">${relTxt}</td><td>${esc(t.cats)}</td><td class="num">${badge(t.r)}</td>
-    <td class="num">${fmt1(t.ir)}</td><td class="num">${t.diff == null ? "" : signed(t.diff)}</td><td class="num">${t.d.split("-").reverse().join(".")}</td></tr>`;
+    <td class="num">${fmt1(t.ir)}</td><td class="num">${t.diff == null ? "" : signed(t.diff)}</td><td class="num">${(t.rated || t.d).split("-").reverse().join(".")}</td></tr>`;
 }
 function block(items) {
   if (state.view === "grid") return `<div class="posters-grid">${items.map(ycard).join("")}</div>`;

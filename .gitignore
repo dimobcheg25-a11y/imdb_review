@@ -7,3 +7,4 @@ __pycache__/
 ratings.csv
 ratings.prev.csv
 data.js
+watched.js

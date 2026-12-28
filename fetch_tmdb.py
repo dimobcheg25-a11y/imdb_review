@@ -1,6 +1,6 @@
 """Збирає дані з TMDB для кожного тайтлу з ratings.csv і кешує їх у cache/tmdb/<imdb_id>.json.
 
-Повторний запуск докачує лише нові тайтли. `--refresh` перекачує все.
+Повторний запуск докачує нові тайтли й оновлює серіали, що ще виходять (раз на добу). `--refresh` перекачує все.
 """
 import csv
 import json
@@ -16,6 +16,8 @@ CACHE = ROOT / "cache" / "tmdb"
 API = "https://api.themoviedb.org/3"
 LANG = "uk-UA"
 CAST_LIMIT = 20
+FINISHED = {"Ended", "Canceled"}
+SERIES_MAX_AGE = 24 * 3600
 CREW_JOBS = {
     "Director": "directors",
     "Screenplay": "writers",
@@ -148,7 +150,8 @@ def needs_fetch(path):
     if rec.get("missing"):
         return False
     if rec.get("kind") == "tv":
-        return "season_list" not in rec
+        stale = rec.get("status") not in FINISHED and time.time() - path.stat().st_mtime > SERIES_MAX_AGE
+        return stale or "season_list" not in rec
     return "companies" not in rec or "releases" not in rec
 
 
@@ -166,7 +169,10 @@ def main():
             imdb_id = futures[fut]
             try:
                 rec = fut.result()
-                (CACHE / f"{imdb_id}.json").write_text(json.dumps(rec, ensure_ascii=False), encoding="utf-8")
+                path = CACHE / f"{imdb_id}.json"
+                if rec.get("missing") and path.exists():
+                    continue  # тайтл тимчасово зник із TMDB: старі дані кращі за жодні
+                path.write_text(json.dumps(rec, ensure_ascii=False), encoding="utf-8")
             except Exception as e:
                 errors += 1
                 print(f"  помилка {imdb_id}: {e}")

@@ -18,6 +18,8 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 RATINGS = ROOT / "ratings.csv"
 BACKUP = ROOT / "ratings.prev.csv"
+WATCHED = ROOT / "watched.js"  # {imdb_id: [роки, нові сезони яких переглянуто]}
+WATCHED_PREFIX = "window.WATCHED = "
 PORT = 8377
 MAX_BYTES = 50 * 1024 * 1024
 # Лише ці файли доступні з браузера: у папці лежить ще й .env з токеном.
@@ -37,6 +39,31 @@ COLUMNS = {
 
 lock = threading.Lock()
 job = {"state": "idle"}  # idle | running | done | error
+
+
+def read_watched():
+    if not WATCHED.exists():
+        return {}
+    return json.loads(WATCHED.read_text(encoding="utf-8").removeprefix(WATCHED_PREFIX).rstrip().rstrip(";"))
+
+
+def watched_js(marks):
+    return WATCHED_PREFIX + json.dumps(marks) + ";\n"
+
+
+def mark_watched(imdb_id, year, on):
+    with lock:
+        marks = read_watched()
+        years = set(marks.get(imdb_id, []))
+        years.add(year) if on else years.discard(year)
+        if years:
+            marks[imdb_id] = sorted(years)
+        else:
+            marks.pop(imdb_id, None)
+        tmp = WATCHED.with_suffix(".tmp")
+        tmp.write_text(watched_js(marks), encoding="utf-8")
+        tmp.replace(WATCHED)
+        return marks
 
 
 class BadFile(Exception):
@@ -125,6 +152,9 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(403, {"error": "Заборонено"})
         elif path == "/api/status":
             self.reply(200, job)
+        elif path == "/watched.js":
+            body = WATCHED.read_bytes() if WATCHED.exists() else watched_js({}).encode()
+            self.reply(200, body, "text/javascript")
         elif path in PAGES and (ROOT / PAGES[path][0]).exists():
             name, ctype = PAGES[path]
             self.reply(200, (ROOT / name).read_bytes(), ctype)
@@ -132,15 +162,31 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(404, {"error": "Не знайдено"})
 
     def do_POST(self):
-        global job
         size = self.headers.get("Content-Length") or ""
-        if not self.local() or self.path != "/api/upload":
+        if not self.local() or self.path not in ("/api/upload", "/api/watched"):
             self.close_connection = True
             return self.reply(403, {"error": "Заборонено"})
         if not size.isdigit() or int(size) > MAX_BYTES:
             self.close_connection = True
             return self.reply(413, {"error": "Файл завеликий."})
         body = self.rfile.read(int(size))
+        if self.path == "/api/watched":
+            self.watched(body)
+        else:
+            self.upload(body)
+
+    def watched(self, body):
+        try:
+            m = json.loads(body)
+            imdb_id, year, on = m["id"], m["year"], m["on"]
+            if not (re.fullmatch(r"tt\d+", imdb_id) and type(year) is int and 1900 < year < 2200 and type(on) is bool):
+                raise ValueError
+        except (ValueError, KeyError, TypeError):
+            return self.reply(400, {"error": "Некоректний запит."})
+        self.reply(200, mark_watched(imdb_id, year, on))
+
+    def upload(self, body):
+        global job
         try:
             text = body.decode("utf-8-sig")
             new = parse(text)
@@ -151,7 +197,7 @@ class Handler(BaseHTTPRequestHandler):
         with lock:
             if job["state"] == "running":
                 return self.reply(409, {"error": "Оновлення вже триває."})
-            job = {"state": "running", "step": "Завантажую дані про нові тайтли з TMDB"}
+            job = {"state": "running", "step": "Оновлюю дані з TMDB"}
         threading.Thread(target=update, args=(text, new)).start()
         self.reply(202, job)
 
