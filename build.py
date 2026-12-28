@@ -30,6 +30,10 @@ TYPES = {
 TITLE_FIXES = {
     "tt6741278": "Невразливий",  # у TMDB «НЕПЕРЕМОЖНИЙ»
 }
+# Тип, який не вдається визначити за жанрами.
+CATEGORY_FIXES = {
+    "tt1756855": "movie",  # «Койот проти Акме»: ігровий фільм з намальованим героєм
+}
 # Українські студії радянського часу: їхні фільми не приховуємо.
 UA_STUDIOS = ("dovzhenko", "kyivnaukfilm", "kievnauchfilm", "odesa", "odessa", "ukranimafilm", "ukrtelefilm", "yalta")
 
@@ -85,11 +89,14 @@ def geo():
     return out["world.json"], num2a2
 
 
-def category(type_, genres):
+def category(type_, genres, tmdb_genres):
     animated = "Animation" in genres
     if type_ in ("TV Series", "TV Mini Series"):
         return "anim_series" if animated else "series"
     if type_ in ("Movie", "TV Movie", "Video"):
+        # IMDb дає жанр Animation й ігровим фільмам з намальованими героями («Вівці-детективи»), TMDB — ні.
+        if tmdb_genres and "Мультфільм" not in tmdb_genres:
+            animated = False
         return "cartoon" if animated else "movie"
     return "other"
 
@@ -126,7 +133,7 @@ def main():
                 "d": row["Date Rated"],
                 "rd": row["Release Date"] or None,
                 "type": TYPES.get(row["Title Type"], row["Title Type"]),
-                "cat": category(row["Title Type"], genres_en),
+                "cat": CATEGORY_FIXES.get(imdb_id) or category(row["Title Type"], genres_en, tm.get("genres")),
                 "rt": num(row["Runtime (mins)"], int),
                 "g": [GENRES.get(g, g) for g in genres_en],
                 "c": tm.get("countries", []),

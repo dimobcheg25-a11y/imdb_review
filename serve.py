@@ -19,7 +19,8 @@ ROOT = Path(__file__).parent
 RATINGS = ROOT / "ratings.csv"
 BACKUP = ROOT / "ratings.prev.csv"
 WATCHED = ROOT / "watched.js"  # {imdb_id: [роки, нові сезони яких переглянуто]}
-WATCHED_PREFIX = "window.WATCHED = "
+SEASONS = ROOT / "season_ratings.js"  # {imdb_id: {номер сезону: оцінка}}, лише для підсумків року
+MARKS = {"/watched.js": (WATCHED, "window.WATCHED = "), "/season_ratings.js": (SEASONS, "window.SEASON_RATINGS = ")}
 PORT = 8377
 MAX_BYTES = 50 * 1024 * 1024
 # Лише ці файли доступні з браузера: у папці лежить ще й .env з токеном.
@@ -41,28 +42,45 @@ lock = threading.Lock()
 job = {"state": "idle"}  # idle | running | done | error
 
 
-def read_watched():
-    if not WATCHED.exists():
+def read_marks(url):
+    path, prefix = MARKS[url]
+    if not path.exists():
         return {}
-    return json.loads(WATCHED.read_text(encoding="utf-8").removeprefix(WATCHED_PREFIX).rstrip().rstrip(";"))
+    return json.loads(path.read_text(encoding="utf-8").removeprefix(prefix).rstrip().rstrip(";"))
 
 
-def watched_js(marks):
-    return WATCHED_PREFIX + json.dumps(marks) + ";\n"
+def write_marks(url, marks):
+    path, prefix = MARKS[url]
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(prefix + json.dumps(marks) + ";\n", encoding="utf-8")
+    tmp.replace(path)
 
 
 def mark_watched(imdb_id, year, on):
     with lock:
-        marks = read_watched()
+        marks = read_marks("/watched.js")
         years = set(marks.get(imdb_id, []))
         years.add(year) if on else years.discard(year)
         if years:
             marks[imdb_id] = sorted(years)
         else:
             marks.pop(imdb_id, None)
-        tmp = WATCHED.with_suffix(".tmp")
-        tmp.write_text(watched_js(marks), encoding="utf-8")
-        tmp.replace(WATCHED)
+        write_marks("/watched.js", marks)
+        return marks
+
+
+def rate_season(imdb_id, season, rating):
+    """rating=None прибирає оцінку сезону."""
+    with lock:
+        marks = read_marks("/season_ratings.js")
+        seasons = marks.setdefault(imdb_id, {})
+        if rating is None:
+            seasons.pop(str(season), None)
+        else:
+            seasons[str(season)] = rating
+        if not seasons:
+            del marks[imdb_id]
+        write_marks("/season_ratings.js", marks)
         return marks
 
 
@@ -152,8 +170,9 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(403, {"error": "Заборонено"})
         elif path == "/api/status":
             self.reply(200, job)
-        elif path == "/watched.js":
-            body = WATCHED.read_bytes() if WATCHED.exists() else watched_js({}).encode()
+        elif path in MARKS:
+            file, prefix = MARKS[path]
+            body = file.read_bytes() if file.exists() else f"{prefix}{{}};\n".encode()
             self.reply(200, body, "text/javascript")
         elif path in PAGES and (ROOT / PAGES[path][0]).exists():
             name, ctype = PAGES[path]
@@ -163,7 +182,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         size = self.headers.get("Content-Length") or ""
-        if not self.local() or self.path not in ("/api/upload", "/api/watched"):
+        if not self.local() or self.path not in ("/api/upload", "/api/watched", "/api/season"):
             self.close_connection = True
             return self.reply(403, {"error": "Заборонено"})
         if not size.isdigit() or int(size) > MAX_BYTES:
@@ -172,6 +191,8 @@ class Handler(BaseHTTPRequestHandler):
         body = self.rfile.read(int(size))
         if self.path == "/api/watched":
             self.watched(body)
+        elif self.path == "/api/season":
+            self.season(body)
         else:
             self.upload(body)
 
@@ -184,6 +205,17 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, KeyError, TypeError):
             return self.reply(400, {"error": "Некоректний запит."})
         self.reply(200, mark_watched(imdb_id, year, on))
+
+    def season(self, body):
+        try:
+            m = json.loads(body)
+            imdb_id, season, rating = m["id"], m["season"], m["rating"]
+            if not (re.fullmatch(r"tt\d+", imdb_id) and type(season) is int and 1 < season < 1000
+                    and (rating is None or type(rating) is int and 1 <= rating <= 10)):
+                raise ValueError
+        except (ValueError, KeyError, TypeError):
+            return self.reply(400, {"error": "Некоректний запит."})
+        self.reply(200, rate_season(imdb_id, season, rating))
 
     def upload(self, body):
         global job
