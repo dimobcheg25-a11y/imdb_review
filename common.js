@@ -183,3 +183,52 @@ document.addEventListener("click", (e) => {
   const p = e.target.closest("[data-pid]"); if (p) { openPerson(+p.dataset.pid); return; }
   const t = e.target.closest("[data-id]"); if (t) openTitle(t.dataset.id);
 });
+
+// ---------- Оновлення даних ----------
+// Працює, коли сторінку відкрито через serve.py; з file:// браузер не може записати файл у папку проєкту.
+const W_NEW = ["нова оцінка", "нові оцінки", "нових оцінок"];
+let updating = false;
+function openUpdate() {
+  const last = D.titles.reduce((m, t) => t.d > m ? t.d : m, "");
+  const now = `<p class="hint">Зараз на дашборді ${pl(D.titles.length, W_TITLE)}${last ? `, остання оцінка — ${fmtDate(last)}` : ""}.</p>`;
+  const online = location.protocol !== "file:";
+  $("#dlgBody").innerHTML = `<h2>Оновити дані</h2>${now}` + (online
+    ? `<p>На IMDb відкрийте <a href="https://www.imdb.com/list/ratings" target="_blank" rel="noopener">Your Ratings</a> → меню <b>⋯</b> → <b>Export</b> і завантажте отриманий CSV сюди. Файл має містити всі оцінки: він замінить попередній.</p>
+      <label class="drop" id="drop"><input type="file" id="csvFile" accept=".csv,text/csv"><b>Виберіть CSV</b> або перетягніть його сюди</label>
+      <div class="upd-msg" id="updMsg" role="status"></div>`
+    : `<p>Сторінку відкрито просто з файлу, тому завантаження недоступне. Запустіть <b>dashboard.cmd</b> у папці проєкту (або <b>python serve.py</b>) — дашборд відкриється з робочою кнопкою.</p>`);
+  if (!dlg.open) dlg.showModal();
+  if (!online) return;
+  const drop = $("#drop");
+  $("#csvFile").onchange = (e) => { uploadCsv(e.target.files[0]); e.target.value = ""; };
+  drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+  drop.ondragleave = () => drop.classList.remove("over");
+  drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); uploadCsv(e.dataTransfer.files[0]); };
+  if (updating) updateMsg("Оновлення триває…");
+}
+function updateMsg(html, err) {
+  const el = $("#updMsg"); if (!el) return;
+  el.className = "upd-msg" + (err ? " err" : ""); el.innerHTML = html;
+}
+async function uploadCsv(file) {
+  if (!file || updating) return;
+  updating = true;
+  updateMsg("Перевіряю файл…");
+  try {
+    let r = await fetch("/api/upload", { method: "POST", headers: { "Content-Type": "text/csv" }, body: file });
+    let job = await r.json();
+    if (!r.ok) throw new Error(job.error);
+    while (job.state === "running") {
+      updateMsg(`${esc(job.step)}…`);
+      await new Promise((ok) => setTimeout(ok, 700));
+      job = await (await fetch("/api/status")).json();
+    }
+    if (job.state !== "done") throw new Error(`Не вдалося оновити, старі оцінки збережено. ${job.error || ""}`);
+    updateMsg(`<b>Готово.</b> ${pl(job.added, W_NEW)}, змінено — ${fmtN(job.changed)}, зникло — ${fmtN(job.removed)}. Усього у файлі ${fmtN(job.total)}.
+      ${job.failed ? `<p class="upd-msg err">Для ${fmtN(job.failed)} не вдалося отримати дані з TMDB (постери, акторів). Завантажте цей самий файл ще раз пізніше.</p>` : ""}
+      <p><button class="top-link accent" onclick="location.reload()">Показати оновлений дашборд</button></p>`);
+  } catch (e) {
+    updateMsg(esc(e instanceof TypeError ? "Сервер не відповідає. Перевірте, чи відкрите вікно dashboard.cmd." : e.message), true);
+  } finally { updating = false; }
+}
+$("#updateBtn").onclick = openUpdate;

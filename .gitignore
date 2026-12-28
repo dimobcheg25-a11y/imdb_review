@@ -5,4 +5,5 @@ __pycache__/
 
 # особисті оцінки: кожен підставляє свої
 ratings.csv
+ratings.prev.csv
 data.js
