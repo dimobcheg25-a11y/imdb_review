@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Мої оцінки</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
   <div class="top-inner">
     <div class="brand">
-      <span class="logo">IMDb</span>
       <h1>Мій кінощоденник</h1>
       <span class="spacer"></span>
-      <a class="top-link accent" href="year.html" id="yearLink">Мій рік →</a>
+      <a class="top-link" href="year.html" id="yearLink">Мій рік</a>
       <button class="top-link" id="updateBtn">Оновити дані</button>
       <button class="icon-btn" id="themeBtn" title="Змінити тему" aria-label="Змінити тему">◐</button>
     </div>
@@ -31,18 +32,17 @@
       <a href="#franchises">Франшизи</a>
       <a href="#money">Гроші й канали</a>
       <a href="#best">Найкраще й найгірше</a>
-      <a href="#disagree">Я проти IMDb</a>
+      <a href="#disagree">Ви проти IMDb</a>
       <a href="#runtime">Тривалість</a>
       <a href="#all">Усі оцінки</a>
     </nav>
   </div>
 </header>
 
-<main>
+<main class="with-nav">
   <section id="overview">
     <div class="hero">
       <div class="hero-main">
-        <div class="posters" id="heroPosters"></div>
         <div class="big" id="heroCount">0</div>
         <div class="lbl" id="heroCountLbl"></div>
         <div class="avg"><b id="heroAvg"></b><span id="heroAvgLbl">середня оцінка</span></div>
@@ -57,22 +57,22 @@
     <p class="sub">Як розподіляються ваші бали і наскільки вони збігаються з рейтингом IMDb.</p>
     <div class="grid g2">
       <div class="card"><h3>Розподіл оцінок</h3><p class="hint">Скільки разів ви поставили кожен бал</p><div class="chart" id="chRating"></div></div>
-      <div class="card"><h3>Ваша оцінка мінус оцінка IMDb</h3><p class="hint">Праворуч — ви щедріші за IMDb, ліворуч — суворіші</p><div class="chart" id="chDiff"></div></div>
+      <div class="card"><h3>Ваша оцінка мінус оцінка IMDb</h3><p class="hint">Праворуч ви щедріші за IMDb, ліворуч суворіші</p><div class="chart" id="chDiff"></div></div>
     </div>
-    <div class="card" style="margin-top:16px"><h3>Середня оцінка IMDb для кожного вашого бала</h3><p class="hint">Як світ оцінює те, що ви оцінили на 1, 2 … 10</p><div class="chart" id="chVsImdb" style="height:260px"></div></div>
-    <div class="card" style="margin-top:16px"><h3>Кожен тайтл: ви проти IMDb</h3><p class="hint">Точка — один тайтл, розмір — кількість голосів на IMDb. Над діагоналлю — ви оцінили вище за світ. Клік відкриває картку. Колесо миші — масштаб.</p><div class="chart" id="chScatter" style="height:520px"></div></div>
-    <div class="card" style="margin-top:16px"><h3>Фільми, серіали, мультфільми</h3><p class="hint">Середня оцінка: ваша й IMDb</p><div class="chart" id="chCats" style="height:260px"></div></div>
+    <div class="card"><h3>Середня оцінка IMDb для кожного вашого бала</h3><p class="hint">Який рейтинг мають тайтли, що отримали від вас 1, 2 … 10</p><div class="chart" id="chVsImdb" style="height:260px"></div></div>
+    <div class="card"><h3>Кожен тайтл: ваша оцінка й IMDb</h3><p class="hint">Одна точка на тайтл, розмір залежить від кількості голосів. Над діагоналлю те, що ви оцінили вище за IMDb. Клік відкриває картку, колесо миші змінює масштаб.</p><div class="chart" id="chScatter" style="height:520px"></div></div>
+    <div class="card"><h3>Фільми, серіали, мультфільми</h3><p class="hint">Середня оцінка: ваша й IMDb</p><div class="chart" id="chCats" style="height:260px"></div></div>
   </section>
 
   <section id="time">
     <h2>Хронологія</h2>
     <p class="sub">Коли ви ставили оцінки і фільми яких років дивитеся.</p>
     <div class="card"><h3>Оцінки за місяцями</h3><p class="hint" id="timeHint">Дата, коли оцінку поставлено на IMDb</p><div class="chart" id="chMonths"></div></div>
-    <div class="card" style="margin-top:16px"><h3>Рік виходу</h3><p class="hint">Висота — кількість тайтлів, колір — ваша середня оцінка за рік (синій — вище за вашу середню, червоний — нижче)</p><div class="chart" id="chYears"></div></div>
-    <div class="card" style="margin-top:16px"><h3>Десятиліття</h3><p class="hint">Кількість і середня оцінка</p><div class="decades" id="decades"></div></div>
-    <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Рік виходу</h3><p class="hint">Висота показує кількість тайтлів. Синій: оцінки року вищі за вашу середню, червоний: нижчі.</p><div class="chart" id="chYears"></div></div>
+    <div class="card"><h3>Десятиліття</h3><p class="hint">Кількість і середня оцінка</p><div class="decades" id="decades"></div></div>
+    <div class="grid g2">
       <div class="card"><h3>Дні тижня</h3><p class="hint" id="wdHint">Коли ви ставите оцінки</p><div class="chart" id="chWeekday" style="height:260px"></div></div>
-      <div class="card"><h3>Рекорди активності</h3><p class="hint">Без днів масового перенесення оцінок</p><div class="tiles" id="activityTiles" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"></div></div>
+      <div class="card"><h3>Рекорди активності</h3><p class="hint">Без днів масового перенесення оцінок</p><div class="tiles" id="activityTiles"></div></div>
     </div>
   </section>
 
@@ -82,9 +82,9 @@
     <div class="seg" id="yearSeg"></div>
     <div class="year-head">
       <div class="tiles" id="yearTiles" style="grid-template-columns:repeat(2,minmax(0,1fr));align-content:start"></div>
-      <div class="card"><h3>Календар оцінок</h3><p class="hint">Кожна клітинка — день. Наведіть, щоб побачити тайтли.</p><div class="chart" id="chCalendar" style="height:200px"></div><div class="chart" id="chYearMonths" style="height:180px"></div></div>
+      <div class="card"><h3>Календар оцінок</h3><p class="hint">Одна клітинка на день. Наведіть, щоб побачити тайтли.</p><div class="chart" id="chCalendar" style="height:200px"></div><div class="chart" id="chYearMonths" style="height:180px"></div></div>
     </div>
-    <div class="card" style="margin-top:16px"><h3 id="yearBestTitle">Найкраще за рік</h3><p class="hint">Ваші найвищі оцінки, поставлені цього року</p><div class="posters-grid" id="yearBest"></div></div>
+    <div class="card"><h3 id="yearBestTitle">Найкраще за рік</h3><p class="hint">Ваші найвищі оцінки, поставлені цього року</p><div class="posters-grid" id="yearBest"></div></div>
   </section>
 
   <section id="genres">
@@ -92,30 +92,30 @@
     <p class="sub">Жанри з IMDb; один тайтл зазвичай має кілька жанрів.</p>
     <div class="grid g2">
       <div class="card"><h3>Найчастіші жанри</h3><p class="hint">Кількість тайтлів</p><div class="chart tall" id="chGenres"></div></div>
-      <div class="card"><h3>Улюблені жанри</h3><p class="hint">Середня оцінка, жанри з 5+ тайтлами; вертикальна лінія — ваша загальна середня</p><div class="chart tall" id="chGenreAvg"></div></div>
+      <div class="card"><h3>Улюблені жанри</h3><p class="hint">Середня оцінка для жанрів із 5+ тайтлами. Вертикальна лінія позначає вашу загальну середню.</p><div class="chart tall" id="chGenreAvg"></div></div>
     </div>
-    <div class="card" style="margin-top:16px"><h3>Жанри крізь десятиліття</h3><p class="hint">Ваша середня оцінка для жанру в кожному десятилітті (клітинки з 3+ тайтлами). Синій — вище за вашу середню, червоний — нижче.</p><div class="chart" id="chGenreDecade" style="height:520px"></div></div>
-    <div class="grid g2" style="margin-top:16px">
-      <div class="card"><h3>Жанрова мапа</h3><p class="hint">Площа — кількість, колір — середня оцінка. Клік — заглибитися в жанр і побачити тайтли.</p><div class="chart" id="chTreemap" style="height:420px"></div></div>
-      <div class="card"><h3>Улюблені поєднання жанрів</h3><p class="hint">Пари жанрів, що найчастіше трапляються разом</p><ul class="rank-list" id="genrePairs"></ul></div>
+    <div class="card"><h3>Жанри за десятиліттями</h3><p class="hint">Ваша середня оцінка для жанру в кожному десятилітті (клітинки з 3+ тайтлами). Синій: вище за вашу середню, червоний: нижче.</p><div class="chart" id="chGenreDecade" style="height:520px"></div></div>
+    <div class="grid g2">
+      <div class="card"><h3>Жанрова мапа</h3><p class="hint">Площа показує кількість, колір — середню оцінку. Клік відкриває тайтли жанру.</p><div class="chart" id="chTreemap" style="height:420px"></div></div>
+      <div class="card"><h3>Найчастіші поєднання жанрів</h3><p class="hint">Пари в одному тайтлі</p><ul class="rank-list" id="genrePairs"></ul></div>
     </div>
   </section>
 
   <section id="compare">
     <h2>Порівняння з IMDb</h2>
-    <p class="sub">Де ви суворіші за світ, а де щедріші.</p>
+    <p class="sub">У чому ви суворіші за інших глядачів, а в чому щедріші.</p>
     <div class="card">
-      <div class="toolbar" style="justify-content:space-between">
-        <div><h3>Ваша оцінка мінус IMDb за групами</h3><p class="hint" style="margin:0">Середня різниця для груп з 5+ тайтлами</p></div>
+      <div class="toolbar split">
+        <div><h3>Ваша оцінка мінус IMDb за групами</h3><p class="hint">Середня різниця для груп з 5+ тайтлами</p></div>
         <div class="seg" id="cmpSeg"><button data-v="genre" aria-pressed="true">Жанри</button><button data-v="country" aria-pressed="false">Країни</button><button data-v="decade" aria-pressed="false">Десятиліття</button><button data-v="lang" aria-pressed="false">Мови</button></div>
       </div>
       <div class="chart" id="chCompare" style="height:480px"></div>
     </div>
-    <div class="grid g2" style="margin-top:16px">
-      <div class="card"><h3>Мейнстрім чи нішеве кіно</h3><p class="hint">Середні оцінки за популярністю тайтлу (кількість голосів на IMDb)</p><div class="chart" id="chPopularity"></div></div>
-      <div class="card"><h3>Ваш смак проти моди</h3><p class="hint">Як ви оцінюєте тайтли з різним рейтингом IMDb</p><div class="chart" id="chImdbBands"></div></div>
+    <div class="grid g2">
+      <div class="card"><h3>Оцінка й популярність</h3><p class="hint">Середні оцінки за кількістю голосів на IMDb</p><div class="chart" id="chPopularity"></div></div>
+      <div class="card"><h3>Оцінка й рейтинг IMDb</h3><p class="hint">Середні оцінки за рейтингом тайтлу</p><div class="chart" id="chImdbBands"></div></div>
     </div>
-    <div class="grid g2" style="margin-top:16px">
+    <div class="grid g2">
       <div class="card"><h3>Найпопулярніше з побаченого</h3><p class="hint">Найбільше голосів на IMDb</p><ul class="rank-list" id="mostVoted"></ul></div>
       <div class="card"><h3>Найменш відоме</h3><p class="hint">Найменше голосів на IMDb</p><ul class="rank-list" id="leastVoted"></ul></div>
     </div>
@@ -125,13 +125,13 @@
     <h2>Країни й мови</h2>
     <p class="sub">Країни виробництва з TMDB. Спільне виробництво зараховується кожній країні.</p>
     <div class="card">
-      <div class="toolbar" style="justify-content:space-between">
-        <div><h3>Карта світу</h3><p class="hint" style="margin:0" id="mapHint"></p></div>
+      <div class="toolbar split">
+        <div><h3>Карта світу</h3><p class="hint" id="mapHint"></p></div>
         <div class="seg" id="mapMode"><button data-v="count" aria-pressed="true">Кількість</button><button data-v="avg" aria-pressed="false">Середня оцінка</button></div>
       </div>
       <div class="chart map" id="chMap"></div>
     </div>
-    <div class="grid g3" style="margin-top:16px">
+    <div class="grid g3">
       <div class="card"><h3>Найбільше тайтлів</h3><p class="hint">Країни</p><ul class="rank-list" id="ctTop"></ul></div>
       <div class="card"><h3>Найвищі оцінки</h3><p class="hint">Країни з 5+ тайтлами</p><ul class="rank-list" id="ctBest"></ul></div>
       <div class="card"><h3>Мова оригіналу</h3><p class="hint">Кількість і середня оцінка</p><ul class="rank-list" id="langTop"></ul></div>
@@ -140,7 +140,7 @@
 
   <section id="people">
     <h2>Люди</h2>
-    <p class="sub">Актори, режисери та інші, чиї роботи ви бачили. Клік по картці відкриває всі тайтли з цією людиною.</p>
+    <p class="sub">Актори, режисери та інші, чиї роботи ви бачили. Натисніть на людину, щоб побачити всі її тайтли.</p>
     <div class="toolbar">
       <div class="seg" id="roleSeg"></div>
       <div class="seg" id="sortSeg">
@@ -148,12 +148,12 @@
         <button data-v="best" aria-pressed="false">Найвища оцінка</button>
         <button data-v="worst" aria-pressed="false">Найнижча оцінка</button>
       </div>
-      <label id="minLbl">мін. тайтлів <input type="number" id="minCount" min="1" max="30" value="3" style="width:64px"></label>
+      <label id="minLbl">від скількох тайтлів <input type="number" id="minCount" min="1" max="30" value="3" style="width:64px"></label>
       <label id="leadLbl"><input type="checkbox" id="leadOnly"> лише головні ролі (топ-5 у титрах)</label>
     </div>
     <div class="people" id="peopleGrid"></div>
     <button class="more-btn" id="peopleMore">Показати ще</button>
-    <div class="card" style="margin-top:16px"><h3>Карта людей</h3><p class="hint"></p><div class="chart" id="chPeople" style="height:340px"></div></div>
+    <div class="card"><h3>Карта людей</h3><p class="hint"></p><div class="chart" id="chPeople" style="height:340px"></div></div>
   </section>
 
   <section id="duos">
@@ -162,7 +162,7 @@
     <div class="grid g3">
       <div class="card"><h3>Акторські дуети</h3><p class="hint">Разом у перших 10 рядках титрів</p><ul class="rank-list duos" id="duoActors"></ul></div>
       <div class="card"><h3>Режисер і його актор</h3><p class="hint">Актор у перших 10 рядках титрів фільму режисера</p><ul class="rank-list duos" id="duoDirActor"></ul></div>
-      <div class="card"><h3>Режисер і композитор</h3><p class="hint">Звучання, яке ви чуєте найчастіше</p><ul class="rank-list duos" id="duoDirComp"></ul></div>
+      <div class="card"><h3>Режисер і композитор</h3><p class="hint">Спільні фільми</p><ul class="rank-list duos" id="duoDirComp"></ul></div>
     </div>
   </section>
 
@@ -178,31 +178,31 @@
     <h2>Гроші й канали</h2>
     <p class="sub">Бюджети й касові збори фільмів з TMDB (є не для всіх), а також телеканали та стримінги серіалів.</p>
     <div class="tiles" id="moneyTiles"></div>
-    <div class="grid g2" style="margin-top:16px">
+    <div class="grid g2">
       <div class="card"><h3>Бюджет і ваша оцінка</h3><p class="hint">Середні оцінки за бюджетом фільму</p><div class="chart" id="chBudget"></div></div>
       <div class="card"><h3>Канали й стримінги</h3><p class="hint">Де виходили серіали, які ви бачили</p><ul class="rank-list" id="networks"></ul></div>
     </div>
-    <div class="grid g3" style="margin-top:16px">
+    <div class="grid g3">
       <div class="card"><h3>Найдорожчі</h3><p class="hint">Бюджет</p><ul class="rank-list" id="topBudget"></ul></div>
       <div class="card"><h3>Касові хіти</h3><p class="hint">Світові збори</p><ul class="rank-list" id="topRevenue"></ul></div>
-      <div class="card"><h3>Провали</h3><p class="hint">Збори менші за бюджет (без стрімінгових прем’єр)</p><ul class="rank-list" id="flops"></ul></div>
+      <div class="card"><h3>Не окупилися</h3><p class="hint">Збори менші за бюджет (без стримінгових прем’єр)</p><ul class="rank-list" id="flops"></ul></div>
     </div>
   </section>
 
   <section id="best">
     <h2>Найкраще й найгірше</h2>
-    <p class="sub">Ваші найвищі й найнижчі оцінки. За однакового бала вище стоїть те, що IMDb оцінює вище (або нижче для «найгіршого»).</p>
-    <div class="toolbar"><button class="dice" id="dice">🎲 Що переглянути ще раз?</button><span class="hint" style="margin:0">випадковий тайтл з ваших 9 і 10</span></div>
+    <p class="sub">Ваші найвищі й найнижчі оцінки. За однакового бала порядок визначає рейтинг IMDb.</p>
+    <div class="toolbar"><button class="more-btn" id="dice">Що переглянути ще раз?</button><span class="hint" style="margin:0">Випадковий тайтл із ваших 9 і 10</span></div>
     <div class="card"><h3 id="bestTitle">Ваші десятки</h3><p class="hint" id="bestHint"></p><div class="posters-grid" id="bestGrid"></div><button class="more-btn" id="bestMore">Показати ще</button></div>
-    <div class="card" style="margin-top:16px"><h3>Найнижчі оцінки</h3><p class="hint">Те, що вам не сподобалося найбільше</p><div class="posters-grid" id="worstGrid"></div></div>
-    <div class="card" style="margin-top:16px"><h3>Приховані перлини</h3><p class="hint">Ваші 8+ на тайтли, які на IMDb оцінило менше 25 000 людей</p><div class="posters-grid" id="gemsGrid"></div></div>
+    <div class="card"><h3>Найнижчі оцінки</h3><p class="hint">Те, що сподобалося найменше</p><div class="posters-grid" id="worstGrid"></div></div>
+    <div class="card"><h3>Маловідоме, але варте уваги</h3><p class="hint">Ваші 8+ на тайтли, які на IMDb оцінило менше 25 000 людей</p><div class="posters-grid" id="gemsGrid"></div></div>
   </section>
 
   <section id="disagree">
-    <h2>Я проти IMDb</h2>
-    <p class="sub">Де ваша думка найбільше розходиться з думкою світу (тайтли з 10 000+ голосами на IMDb).</p>
-    <div class="card"><h3>Ви любите більше, ніж світ</h3><p class="hint">Ваша оцінка значно вища за IMDb</p><div class="posters-grid" id="loveGrid"></div></div>
-    <div class="card" style="margin-top:16px"><h3>Світ любить більше, ніж ви</h3><p class="hint">Ваша оцінка значно нижча за IMDb</p><div class="posters-grid" id="hateGrid"></div></div>
+    <h2>Ви проти IMDb</h2>
+    <p class="sub">Найбільші розбіжності серед тайтлів із 10 000+ голосами на IMDb.</p>
+    <div class="card"><h3>Вам сподобалося більше</h3><p class="hint">Ваша оцінка значно вища за IMDb</p><div class="posters-grid" id="loveGrid"></div></div>
+    <div class="card"><h3>Вам сподобалося менше</h3><p class="hint">Ваша оцінка значно нижча за IMDb</p><div class="posters-grid" id="hateGrid"></div></div>
   </section>
 
   <section id="runtime">
@@ -210,11 +210,11 @@
     <p class="sub">Фільми та мультфільми; для серіалів IMDb дає тривалість однієї серії.</p>
     <div class="grid g2">
       <div class="card"><h3>Розподіл тривалості</h3><p class="hint">Кількість фільмів за тривалістю, хвилини</p><div class="chart" id="chRuntime"></div></div>
-      <div class="card"><h3>Найдовші фільми</h3><p class="hint">Які ви подолали</p><ul class="rank-list" id="longList"></ul></div>
+      <div class="card"><h3>Найдовші фільми</h3><p class="hint">Фільми й мультфільми</p><ul class="rank-list" id="longList"></ul></div>
     </div>
-    <div class="grid g2" style="margin-top:16px">
-      <div class="card"><h3>Чи кращі довгі фільми?</h3><p class="hint">Середні оцінки за тривалістю фільму</p><div class="chart" id="chRuntimeAvg"></div></div>
-      <div class="card"><h3>Серіали-марафони</h3><p class="hint">Найбільше серій (за TMDB; не обов'язково всі переглянуті)</p><ul class="rank-list" id="marathons"></ul></div>
+    <div class="grid g2">
+      <div class="card"><h3>Оцінка й тривалість</h3><p class="hint">Середні оцінки за тривалістю фільму</p><div class="chart" id="chRuntimeAvg"></div></div>
+      <div class="card"><h3>Найдовші серіали</h3><p class="hint">Найбільше серій (за TMDB; не обов'язково всі переглянуті)</p><ul class="rank-list" id="marathons"></ul></div>
     </div>
   </section>
 
@@ -226,25 +226,25 @@
       <select id="fRating"><option value="">Усі оцінки</option></select>
       <select id="fCountry"><option value="">Усі країни</option></select>
     </div>
-    <div class="card" style="padding:6px 8px">
+    <div class="card">
       <div class="table-wrap">
         <table>
           <thead><tr>
             <th></th>
-            <th data-k="t">Назва</th>
-            <th data-k="y" class="num">Рік</th>
-            <th data-k="type">Тип</th>
-            <th data-k="r" class="num">Моя</th>
-            <th data-k="ir" class="num">IMDb</th>
-            <th data-k="diff" class="num">Різниця</th>
-            <th data-k="d" class="num" aria-sort="descending">Дата оцінки</th>
+            <th tabindex="0" data-k="t">Назва</th>
+            <th tabindex="0" data-k="y" class="num">Рік</th>
+            <th tabindex="0" data-k="type">Тип</th>
+            <th tabindex="0" data-k="r" class="num">Ваша</th>
+            <th tabindex="0" data-k="ir" class="num">IMDb</th>
+            <th tabindex="0" data-k="diff" class="num">Різниця</th>
+            <th tabindex="0" data-k="d" class="num" aria-sort="descending">Дата оцінки</th>
           </tr></thead>
           <tbody id="tbody"></tbody>
         </table>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px">
-        <span class="hint" id="tableCount" style="margin:0"></span>
-        <button class="more-btn" id="tableMore" style="margin:0">Показати ще</button>
+      <div class="table-foot">
+        <span class="hint" id="tableCount"></span>
+        <button class="more-btn" id="tableMore">Показати ще</button>
       </div>
     </div>
   </section>
@@ -282,7 +282,6 @@ function renderOverview() {
   $("#heroAvg").textContent = fmt1(avg);
   const dates = T.map((t) => t.d).sort();
   $("#heroSpan").textContent = n ? `з ${fmtDate(dates[0])} по ${fmtDate(dates[dates.length - 1])}` : "";
-  $("#heroPosters").innerHTML = [...T].filter((t) => t.p && t.r >= 9).sort((a, b) => b.v - a.v).slice(0, 5).map((t) => poster(t.p, "w154")).join("");
 
   const films = T.filter((t) => !SERIES.has(t.cat) && t.rt);
   const minutes = films.reduce((s, t) => s + t.rt, 0);
@@ -298,7 +297,7 @@ function renderOverview() {
   const yrs = T.map((t) => t.y).filter(Boolean);
   const tiles = [
     { lbl: "Часу у фільмах", val: `${fmtN(Math.round(minutes / 60))} год`, note: `≈ ${fmtN(Math.round(minutes / 60 / 24))} ${plural(Math.round(minutes / 60 / 24), ["доба", "доби", "діб"])} без перерви` },
-    { lbl: "Серіалів", val: fmtN(series.length), note: series.length ? `${fmtN(series.reduce((s, t) => s + (t.episodes || 0), 0))} серій у них загалом` : "" },
+    { lbl: "Серіалів", val: fmtN(series.length), note: series.length ? `${pl(series.reduce((s, t) => s + (t.episodes || 0), 0), ["серія", "серії", "серій"])} загалом` : "" },
     { lbl: "Порівняно з IMDb", val: signed(diff), note: diff >= 0 ? "ви в середньому щедріші" : "ви в середньому суворіші" },
     { lbl: "Медіана оцінок", val: fmt1(median(T.map((t) => t.r))), note: `IMDb: ${fmt1(mean(withImdb.map((t) => t.ir)))} у середньому` },
     { lbl: "Десяток", val: fmtN(tens), note: n ? `${fmt1(tens / n * 100)}% усіх оцінок` : "" },
@@ -323,7 +322,7 @@ function renderCharts() {
     tooltip: tooltip({ trigger: "axis", axisPointer: { type: "shadow", shadowStyle: { color: C.grid, opacity: .5 } }, formatter: (p) => `Оцінка <b>${p[0].name}</b><br>${pl(p[0].value, W_TITLE)} · ${fmt1(p[0].value / T.length * 100)}%` }),
     xAxis: { type: "category", data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], ...axisCommon(), splitLine: { show: false } },
     yAxis: { type: "value", ...axisCommon(), axisLine: { show: false } },
-    series: [{ type: "bar", data: cnt.map((v, i) => ({ value: v, itemStyle: { color: i >= 6 ? C.good : i >= 4 ? C.midR : C.bad } })), barMaxWidth: 24, itemStyle: { borderRadius: [4, 4, 0, 0] },
+    series: [{ type: "bar", data: cnt, barMaxWidth: 24, itemStyle: { color: C.s1 },
       label: { show: true, position: "top", color: C.text2, fontSize: 12, formatter: (p) => p.value || "" } }],
   }, true);
 
@@ -337,7 +336,7 @@ function renderCharts() {
     tooltip: tooltip({ trigger: "axis", axisPointer: { type: "shadow", shadowStyle: { color: C.grid, opacity: .5 } }, formatter: (p) => { const k = +p[0].name.replace("−", "-"); return `${k === 0 ? "Майже збігається з IMDb" : k > 0 ? `Вище за IMDb приблизно на ${k}` : `Нижче за IMDb приблизно на ${-k}`}<br><b>${pl(p[0].value, W_TITLE)}</b>`; } }),
     xAxis: { type: "category", data: keys.map((k) => (k > 0 ? "+" : k < 0 ? "−" : "") + Math.abs(k)), ...axisCommon(), splitLine: { show: false } },
     yAxis: { type: "value", ...axisCommon(), axisLine: { show: false } },
-    series: [{ type: "bar", barMaxWidth: 24, itemStyle: { borderRadius: [4, 4, 0, 0] }, data: keys.map((k) => ({ value: bins.get(k), itemStyle: { color: colorScale(k, -4, 4) } })),
+    series: [{ type: "bar", barMaxWidth: 24, itemStyle: { borderRadius: 0 }, data: keys.map((k) => ({ value: bins.get(k), itemStyle: { color: colorScale(k, -4, 4) } })),
       label: { show: true, position: "top", color: C.text2, fontSize: 12, formatter: (p) => p.value || "" } }],
   }, true);
 
@@ -349,8 +348,8 @@ function renderCharts() {
     xAxis: { type: "category", data: byR.map((g) => g.k), name: "ваша оцінка", nameLocation: "middle", nameGap: 26, nameTextStyle: { color: C.muted }, ...axisCommon(), splitLine: { show: false } },
     yAxis: { type: "value", min: 1, max: 10, interval: 1, ...axisCommon(), axisLine: { show: false } },
     series: [
-      { type: "line", data: byR.map((g) => +mean(g.items.map((t) => t.ir)).toFixed(2)), lineStyle: { width: 2, color: C.s1 }, itemStyle: { color: C.s1, borderColor: C.surface, borderWidth: 2 }, symbolSize: 9,
-        label: { show: true, position: "top", color: C.text2, fontSize: 12, formatter: (p) => fmt1(p.value) }, areaStyle: { color: C.s1, opacity: .08 } },
+      { type: "line", data: byR.map((g) => +mean(g.items.map((t) => t.ir)).toFixed(2)), lineStyle: { width: 2, color: C.s2 }, itemStyle: { color: C.s2, borderColor: C.surface, borderWidth: 2 }, symbolSize: 9,
+        label: { show: true, position: "top", color: C.text2, fontSize: 12, formatter: (p) => fmt1(p.value) } },
       { type: "line", data: byR.map((g) => g.k), lineStyle: { width: 1, color: C.axis, type: "solid" }, symbol: "none", silent: true, tooltip: { show: false } },
     ],
   }, true);
@@ -371,7 +370,7 @@ function renderCharts() {
     tooltip: tooltip({ trigger: "axis", axisPointer: { type: "shadow", shadowStyle: { color: C.grid, opacity: .5 } }, formatter: (p) => { const g = mMap.get(allMonths[p[0].dataIndex]); const [y, m] = allMonths[p[0].dataIndex].split("-"); return `<b>${MONTHS_SHORT[+m - 1]} ${y}</b><br>${g ? `${pl(g.n, ["оцінка", "оцінки", "оцінок"])} · середня ${fmt1(g.avg)}` : "немає оцінок"}`; } }),
     xAxis: { type: "category", data: allMonths.map((k) => { const [y, m] = k.split("-"); return m === "01" ? y : MONTHS_SHORT[+m - 1]; }), ...axisCommon(), splitLine: { show: false } },
     yAxis: useLog ? { type: "log", min: 1, logBase: 10, ...axisCommon(), axisLine: { show: false } } : { type: "value", ...axisCommon(), axisLine: { show: false } },
-    series: [{ type: "bar", barMaxWidth: 24, itemStyle: { color: C.s1, borderRadius: [4, 4, 0, 0] }, data: allMonths.map((k) => mMap.get(k)?.n ?? (useLog ? null : 0)) }],
+    series: [{ type: "bar", barMaxWidth: 24, itemStyle: { color: C.s1, borderRadius: 0 }, data: allMonths.map((k) => mMap.get(k)?.n ?? (useLog ? null : 0)) }],
   }, true);
 
   // Роки виходу
@@ -386,22 +385,22 @@ function renderCharts() {
     xAxis: { type: "category", data: yAll, ...axisCommon(), splitLine: { show: false } },
     yAxis: { type: "value", ...axisCommon(), axisLine: { show: false } },
     dataZoom: yAll.length > 40 ? [{ type: "slider", height: 18, bottom: 6, start: Math.max(0, 100 - 60 / yAll.length * 100), end: 100, borderColor: C.grid, fillerColor: "rgba(127,127,127,.12)", handleStyle: { color: C.surface, borderColor: C.axis }, textStyle: { color: C.muted }, dataBackground: { lineStyle: { color: C.axis }, areaStyle: { color: C.grid } }, brushSelect: false }, { type: "inside" }] : [],
-    series: [{ type: "bar", barMaxWidth: 24, itemStyle: { borderRadius: [4, 4, 0, 0] }, data: yAll.map((y) => { const g = yMap.get(y); return g ? { value: g.n, itemStyle: { color: colorScale(g.avg, avgAll - 1.5, avgAll + 1.5) } } : 0; }) }],
+    series: [{ type: "bar", barMaxWidth: 24, itemStyle: { borderRadius: 0 }, data: yAll.map((y) => { const g = yMap.get(y); return g ? { value: g.n, itemStyle: { color: colorScale(g.avg, avgAll - 1.5, avgAll + 1.5) } } : 0; }) }],
   }, true);
 
   // Жанри
   const genres = groupBy(T, (t) => t.g).sort((a, b) => b.n - a.n);
   const gTop = genres.slice(0, 16).reverse();
   chart("chGenres").setOption({
-    grid: { left: 130, right: 60, top: 8, bottom: 20 },
+    grid: { left: 142, right: 60, top: 8, bottom: 20 },
     tooltip: tooltip({ trigger: "item", formatter: (p) => { const g = gTop[p.dataIndex]; return `<b>${g.k}</b><br>${pl(g.n, W_TITLE)} · ${fmt1(g.n / T.length * 100)}%<br>середня оцінка ${fmt1(g.avg)}`; } }),
-    xAxis: { type: "value", ...axisCommon(), axisLine: { show: false } },
+    xAxis: { type: "value", ...axisCommon(), axisLine: { show: false }, axisLabel: { show: false } },
     yAxis: { type: "category", data: gTop.map((g) => g.k), ...axisCommon(), axisLabel: { color: C.text2, fontSize: 13 }, splitLine: { show: false } },
-    series: [{ type: "bar", barMaxWidth: 18, itemStyle: { color: C.s1, borderRadius: [0, 4, 4, 0] }, data: gTop.map((g) => g.n), label: { show: true, position: "right", color: C.text2, fontSize: 12 } }],
+    series: [{ type: "bar", barMaxWidth: 18, itemStyle: { color: C.s1, borderRadius: 0 }, data: gTop.map((g) => g.n), label: { show: true, position: "right", color: C.text2, fontSize: 12 } }],
   }, true);
   const gAvg = genres.filter((g) => g.n >= 5).sort((a, b) => a.avg - b.avg);
   chart("chGenreAvg").setOption({
-    grid: { left: 130, right: 50, top: 8, bottom: 20 },
+    grid: { left: 142, right: 50, top: 8, bottom: 20 },
     tooltip: tooltip({ trigger: "item", formatter: (p) => { const g = gAvg[p.dataIndex]; return `<b>${g.k}</b><br>середня оцінка <b>${fmt1(g.avg)}</b><br>${pl(g.n, W_TITLE)}`; } }),
     xAxis: { type: "value", min: (v) => Math.max(0, Math.floor(v.min - 0.5)), max: 10, ...axisCommon(), axisLine: { show: false } },
     yAxis: { type: "category", data: gAvg.map((g) => g.k), ...axisCommon(), axisLabel: { color: C.text2, fontSize: 13 }, splitLine: { show: false } },
@@ -420,6 +419,14 @@ function setupMap() {
   const geo = topojson.feature(D.world, D.world.objects.countries);
   geo.features = geo.features.filter((f) => D.num2a2[f.id] && D.num2a2[f.id] !== "AQ");
   geo.features.forEach((f) => (f.properties.name = D.num2a2[f.id]));
+  // Контури, що перетинають 180-й меридіан (Чукотка, Фіджі), інакше тягнуться смугою через усю карту.
+  const unwrap = (ring) => {
+    const xs = ring.map((p) => p[0]);
+    return Math.max(...xs) - Math.min(...xs) > 180 ? ring.map(([x, y]) => [x < 0 ? x + 360 : x, y]) : ring;
+  };
+  geo.features.forEach(({ geometry: g }) => {
+    g.coordinates = g.type === "Polygon" ? g.coordinates.map(unwrap) : g.coordinates.map((poly) => poly.map(unwrap));
+  });
   echarts.registerMap("world", geo);
   mapReady = true;
 }
@@ -473,17 +480,17 @@ function renderRuntime() {
     tooltip: tooltip({ trigger: "axis", axisPointer: { type: "shadow", shadowStyle: { color: C.grid, opacity: .5 } }, formatter: (p) => { const k = ks[p[0].dataIndex]; return `${k >= 200 ? "200+ хв" : `${k}–${k + step - 1} хв`}<br><b>${pl(p[0].value, ["фільм", "фільми", "фільмів"])}</b>`; } }),
     xAxis: { type: "category", data: ks.map((k) => k >= 200 ? "200+" : k), name: "хвилин", nameLocation: "middle", nameGap: 26, nameTextStyle: { color: C.muted }, ...axisCommon(), splitLine: { show: false } },
     yAxis: { type: "value", ...axisCommon(), axisLine: { show: false } },
-    series: [{ type: "bar", barMaxWidth: 24, itemStyle: { color: C.s1, borderRadius: [4, 4, 0, 0] }, data: ks.map((k) => bins.get(k) || 0) }],
+    series: [{ type: "bar", barMaxWidth: 24, itemStyle: { color: C.s1, borderRadius: 0 }, data: ks.map((k) => bins.get(k) || 0) }],
   }, true);
   const long = [...films].sort((a, b) => b.rt - a.rt).slice(0, 10);
-  $("#longList").innerHTML = long.map((t, i) => `<li class="clickable" data-id="${t.id}"><span class="i">${i + 1}</span><span class="nm2">${esc(t.t)} <span style="color:var(--muted)">${t.y || ""}</span></span><span class="cnt">${Math.floor(t.rt / 60)} год ${t.rt % 60} хв</span>${badge(t.r)}</li>`).join("");
+  $("#longList").innerHTML = long.map((t, i) => `<li class="clickable" tabindex="0" data-id="${t.id}"><span class="i">${i + 1}</span><span class="nm2">${esc(t.t)} <span style="color:var(--muted)">${t.y || ""}</span></span><span class="cnt">${Math.floor(t.rt / 60)} год ${t.rt % 60} хв</span>${badge(t.r)}</li>`).join("");
 }
 
 // ---------- Десятиліття ----------
 function renderDecades() {
   const ds = groupBy(T, (t) => [t.y ? Math.floor(t.y / 10) * 10 : null]).sort((a, b) => a.k - b.k);
   const max = Math.max(...ds.map((g) => g.n));
-  $("#decades").innerHTML = ds.map((g) => `<div class="decade"><div class="dn">${g.k}-ті</div><div class="dc">${pl(g.n, W_TITLE)}</div><div style="margin-top:6px">${badge(g.avg, true)}</div><div class="bar"><i style="width:${g.n / max * 100}%"></i></div></div>`).join("");
+  $("#decades").innerHTML = ds.map((g) => `<div class="decade"><div class="dn">${g.k}-ті</div><div class="dc">${pl(g.n, W_TITLE)}${badge(g.avg, true)}</div><div class="bar"><i style="width:${g.n / max * 100}%"></i></div></div>`).join("");
 }
 
 // ---------- Люди ----------
@@ -511,8 +518,8 @@ function renderPeople() {
   const shown = list.slice(0, state.peopleShown);
   $("#peopleGrid").innerHTML = shown.length ? shown.map((g, i) => {
     const [name, img] = person(g.k);
-    return `<div class="person" data-pid="${g.k}"><span class="rank">${i + 1}</span><div class="ph">${img ? `<img src="${IMG}w185${img}" alt="" loading="lazy">` : `<div class="initials">${esc(initials(name))}</div>`}</div>
-      <div class="info"><div class="nm">${esc(name)}</div><div class="meta"><span>${pl(g.n, W_TITLE)}</span>${badge(g.avg, true)}</div></div></div>`;
+    return `<div class="person" role="button" tabindex="0" data-pid="${g.k}"><div class="ph">${img ? `<img src="${IMG}w185${img}" alt="" loading="lazy">` : `<div class="initials">${esc(initials(name))}</div>`}</div>
+      <div class="nm"><span>${i + 1}.</span> ${esc(name)}</div><div class="meta"><span>${pl(g.n, W_TITLE)}</span>${badge(g.avg, true)}</div></div>`;
   }).join("") : `<div class="empty">Нікого не знайдено. Спробуйте зменшити мінімальну кількість тайтлів.</div>`;
   $("#peopleMore").style.display = list.length > state.peopleShown ? "" : "none";
   renderPeopleChart(list);
@@ -530,8 +537,8 @@ function renderFranchises() {
   fr.sort(state.frSort === "count" ? (a, b) => b.n - a.n || b.avg - a.avg : state.frSort === "best" ? (a, b) => b.avg - a.avg || b.n - a.n : (a, b) => a.avg - b.avg || b.n - a.n);
   $("#frGrid").innerHTML = fr.slice(0, state.frShown).map((g) => {
     const items = [...g.items].sort((a, b) => (a.rd || a.y || "").toString().localeCompare((b.rd || b.y || "").toString()));
-    return `<div class="fr"><div class="hd"><div><div class="nm">${esc(colName(g.k))}</div><div class="hint" style="margin:2px 0 0">${pl(g.n, ["фільм", "фільми", "фільмів"])}</div></div>${badge(g.avg, true)}</div>
-      <div class="strip">${items.map((t) => `<div data-id="${t.id}" title="${esc(t.t)} (${t.y})">${poster(t.p, "w92")}<span>${t.r}</span></div>`).join("")}</div></div>`;
+    return `<div class="fr"><div class="hd"><div><div class="nm">${esc(colName(g.k))}</div><div class="hint">${pl(g.n, ["фільм", "фільми", "фільмів"])}</div></div>${badge(g.avg, true)}</div>
+      <div class="strip">${items.map((t) => `<div role="button" tabindex="0" data-id="${t.id}" title="${esc(t.t)} (${t.y})">${poster(t.p, "w92")}<span>${t.r}</span></div>`).join("")}</div></div>`;
   }).join("") || `<div class="empty">Немає франшиз із двома й більше фільмами.</div>`;
   $("#frMore").style.display = fr.length > state.frShown ? "" : "none";
 }
@@ -581,7 +588,7 @@ function renderTable() {
   const { k, dir } = state.tableSort;
   const rows = T.filter((t) => (!q || searchText(t).includes(q)) && (!g || t.g.includes(g)) && (!r || t.r === +r) && (!c || t.c.includes(c)))
     .sort((a, b) => { const x = a[k], y = b[k]; if (x == null) return 1; if (y == null) return -1; return (typeof x === "string" ? x.localeCompare(y, "uk") : x - y) * dir; });
-  $("#tbody").innerHTML = rows.slice(0, state.tableShown).map((t) => `<tr data-id="${t.id}">
+  $("#tbody").innerHTML = rows.slice(0, state.tableShown).map((t) => `<tr tabindex="0" data-id="${t.id}">
     <td class="thumb">${t.p ? `<img src="${IMG}w92${t.p}" alt="" loading="lazy">` : "<div></div>"}</td>
     <td><div class="tt">${esc(t.t)}</div>${t.ot && t.ot !== t.t ? `<div class="ot">${esc(t.ot)}</div>` : ""}</td>
     <td class="num">${t.y || ""}</td><td>${esc(t.cats)}</td><td class="num">${badge(t.r)}</td>
@@ -611,26 +618,26 @@ function compareBars(id, groups) {
     xAxis: { type: "category", data: groups.map((g) => g.label), ...axisCommon(), axisLabel: { color: C.muted, fontSize: 12, interval: 0, hideOverlap: true }, splitLine: { show: false } },
     yAxis: { type: "value", min: 0, max: 10, interval: 2, ...axisCommon(), axisLine: { show: false } },
     series: [
-      { name: "Ви", type: "bar", barMaxWidth: 22, barGap: "12%", itemStyle: { color: C.s1, borderRadius: [4, 4, 0, 0] }, data: me, label: lbl },
-      { name: "IMDb", type: "bar", barMaxWidth: 22, itemStyle: { color: C.s2, borderRadius: [4, 4, 0, 0] }, data: im, label: lbl },
+      { name: "Ви", type: "bar", barMaxWidth: 22, barGap: "12%", itemStyle: { color: C.s1, borderRadius: 0 }, data: me, label: lbl },
+      { name: "IMDb", type: "bar", barMaxWidth: 22, itemStyle: { color: C.s2, borderRadius: 0 }, data: im, label: lbl },
     ],
   }, true);
 }
 const COMPACT = (n) => n >= 1e6 ? `${fmt1(n / 1e6)} млн` : n >= 1e3 ? `${Math.round(n / 1e3)} тис.` : fmtN(n);
 const money = (n) => n >= 1e9 ? `$${fmt1(n / 1e9)} млрд` : n >= 1e6 ? `$${Math.round(n / 1e6)} млн` : `$${fmtN(n)}`;
-const titleLi = (t, i, right) => `<li class="clickable" data-id="${t.id}"><span class="i">${i + 1}</span><span class="nm2">${esc(t.t)} <span style="color:var(--muted)">${t.y || ""}</span></span><span class="cnt">${right}</span>${badge(t.r)}</li>`;
+const titleLi = (t, i, right) => `<li class="clickable" tabindex="0" data-id="${t.id}"><span class="i">${i + 1}</span><span class="nm2">${esc(t.t)} <span style="color:var(--muted)">${t.y || ""}</span></span><span class="cnt">${right}</span>${badge(t.r)}</li>`;
 function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return h; }
 
 function renderMoreRatings() {
   // Розсіювання «ви проти IMDb»
-  const groups = [["movie", "Фільми", C.s1], ["series", "Серіали", C.s2], ["cartoon", "Мультфільми", C.s3], ["rest", "Інше", C.muted]];
+  const groups = [["movie", "Фільми", C.s1], ["series", "Серіали", C.s2], ["cartoon", "Мультфільми", C.s3], ["rest", "Інше", C.axis]];
   const pts = T.filter((t) => t.ir != null);
   chart("chScatter").setOption({
     grid: { left: 40, right: 16, top: 40, bottom: 44 },
     legend: { top: 0, right: 0, itemWidth: 10, itemHeight: 10, textStyle: { color: C.text2 } },
     tooltip: tooltip({ trigger: "item", formatter: (p) => { const t = byId.get(p.data[3]); return p.seriesType === "line" ? "" : `<b>${esc(t.t)}</b> ${t.y || ""}<br>Ви: <b>${t.r}</b> · IMDb: <b>${fmt1(t.ir)}</b><br>${fmtN(t.v || 0)} голосів`; } }),
     xAxis: { type: "value", name: "IMDb", nameLocation: "middle", nameGap: 28, nameTextStyle: { color: C.muted }, min: 1, max: 10, ...axisCommon() },
-    yAxis: { type: "value", min: 0.5, max: 10.5, interval: 1, ...axisCommon(), axisLabel: { color: C.muted, formatter: (v) => Number.isInteger(v) ? v : "" } },
+    yAxis: { type: "value", min: 0, max: 11, interval: 1, ...axisCommon(), axisLabel: { color: C.muted, formatter: (v) => Number.isInteger(v) && v >= 1 && v <= 10 ? v : "" } },
     dataZoom: [{ type: "inside", xAxisIndex: 0 }, { type: "inside", yAxisIndex: 0 }],
     series: [
       { type: "line", data: [[1, 1], [10, 10]], symbol: "none", silent: true, lineStyle: { color: C.axis, width: 1 }, tooltip: { show: false }, z: 1 },
@@ -663,7 +670,7 @@ function renderActivity() {
     tooltip: tooltip({ trigger: "axis", axisPointer: { type: "shadow", shadowStyle: { color: C.grid, opacity: .5 } }, formatter: (p) => { const g = wdm.get(p[0].dataIndex); return `<b>${WD[p[0].dataIndex]}</b><br>${g ? `${pl(g.n, ["оцінка", "оцінки", "оцінок"])} · середня ${fmt1(g.avg)}` : "немає"}`; } }),
     xAxis: { type: "category", data: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"], ...axisCommon(), splitLine: { show: false } },
     yAxis: { type: "value", ...axisCommon(), axisLine: { show: false } },
-    series: [{ type: "bar", barMaxWidth: 24, itemStyle: { color: C.s1, borderRadius: [4, 4, 0, 0] }, data: WD.map((_, i) => wdm.get(i)?.n || 0), label: { show: true, position: "top", color: C.text2, fontSize: 12 } }],
+    series: [{ type: "bar", barMaxWidth: 24, itemStyle: { color: C.s1, borderRadius: 0 }, data: WD.map((_, i) => wdm.get(i)?.n || 0), label: { show: true, position: "top", color: C.text2, fontSize: 12 } }],
   }, true);
 
   const realDays = dayGroups(real).sort((a, b) => a.k.localeCompare(b.k));
@@ -698,13 +705,13 @@ function renderYears() {
   const fresh = Y.filter((t) => t.y && String(t.y) >= String(+state.year - 1));
   const tiles = [
     { lbl: "Оцінок", val: fmtN(Y.length), note: `середня ${fmt1(mean(Y.map((t) => t.r)))}` },
-    { lbl: "9 і 10", val: fmtN(Y.filter((t) => t.r >= 9).length), note: "шедеври року" },
+    { lbl: "9 і 10", val: fmtN(Y.filter((t) => t.r >= 9).length), note: "найвищі оцінки" },
     { lbl: "Жанр року", val: g?.k || "—", note: g ? pl(g.n, W_TITLE) : "" },
     { lbl: "Країна року", val: c ? country(c.k) : "—", note: c ? pl(c.n, W_TITLE) : "" },
     { lbl: "Актор року", val: a && a.n > 1 ? person(a.k)[0] : "—", note: a && a.n > 1 ? pl(a.n, W_TITLE) : "", pid: a && a.n > 1 ? a.k : null },
-    { lbl: "Свіжина", val: fmtN(fresh.length), note: `тайтлів ${+state.year - 1}–${state.year} років випуску` },
+    { lbl: "Нове кіно", val: fmtN(fresh.length), note: `тайтлів ${+state.year - 1}–${state.year} років випуску` },
   ];
-  $("#yearTiles").innerHTML = tiles.map((t) => `<div class="tile${t.pid != null ? " click" : ""}"${t.pid != null ? ` data-pid="${t.pid}"` : ""}><div class="lbl">${t.lbl}</div><div class="val" style="font-size:20px">${esc(t.val)}</div><div class="note">${esc(t.note)}</div></div>`).join("");
+  $("#yearTiles").innerHTML = tiles.map((t) => `<div class="tile${t.pid != null ? " click" : ""}"${t.pid != null ? ` role="button" tabindex="0" data-pid="${t.pid}"` : ""}><div class="lbl">${t.lbl}</div><div class="val${String(t.val).length > 12 ? " long" : ""}">${esc(t.val)}</div><div class="note">${esc(t.note)}</div></div>`).join("");
 
   const days = new Map(dayGroups(Y).map((g) => [g.k, g]));
   const seq = C.seq;
@@ -721,7 +728,7 @@ function renderYears() {
     tooltip: tooltip({ trigger: "axis", axisPointer: { type: "shadow", shadowStyle: { color: C.grid, opacity: .5 } }, formatter: (p) => { const g = mm.get(p[0].dataIndex); return `<b>${MONTHS_SHORT[p[0].dataIndex]} ${state.year}</b><br>${g ? `${pl(g.n, ["оцінка", "оцінки", "оцінок"])} · середня ${fmt1(g.avg)}` : "немає"}`; } }),
     xAxis: { type: "category", data: MONTHS_SHORT, ...axisCommon(), splitLine: { show: false } },
     yAxis: { type: "value", ...axisCommon(), axisLine: { show: false }, splitNumber: 3 },
-    series: [{ type: "bar", barMaxWidth: 24, itemStyle: { color: C.s1, borderRadius: [4, 4, 0, 0] }, data: MONTHS_SHORT.map((_, i) => mm.get(i)?.n || 0) }],
+    series: [{ type: "bar", barMaxWidth: 24, itemStyle: { color: C.s1, borderRadius: 0 }, data: MONTHS_SHORT.map((_, i) => mm.get(i)?.n || 0) }],
   }, true);
   $("#yearBestTitle").textContent = `Найкраще у ${state.year}`;
   $("#yearBest").innerHTML = [...Y].sort((a, b) => b.r - a.r || (b.ir ?? 0) - (a.ir ?? 0)).slice(0, 12).map((t) => pcard(t)).join("");
@@ -736,27 +743,27 @@ function renderGenreExtras() {
   const data = [];
   for (const c of cells) {
     const [g, d] = c.k.split("|"); const yi = gs.indexOf(g), xi = ds.indexOf(+d);
-    if (yi >= 0 && xi >= 0 && c.n >= 3) data.push([xi, yi, +c.avg.toFixed(2), c.n]);
+    if (yi >= 0 && xi >= 0 && c.n >= 3) data.push({ value: [xi, yi, +c.avg.toFixed(2), c.n], label: { color: ink(colorScale(c.avg, avgA - 1.5, avgA + 1.5)) } });
   }
   chart("chGenreDecade").setOption({
     grid: { left: 130, right: 10, top: 10, bottom: 60 },
-    tooltip: tooltip({ formatter: (p) => `<b>${gs[p.data[1]]}</b>, ${ds[p.data[0]]}-ті<br>середня <b>${fmt1(p.data[2])}</b> · ${pl(p.data[3], W_TITLE)}` }),
+    tooltip: tooltip({ formatter: (p) => `<b>${gs[p.value[1]]}</b>, ${ds[p.value[0]]}-ті<br>середня <b>${fmt1(p.value[2])}</b> · ${pl(p.value[3], W_TITLE)}` }),
     xAxis: { type: "category", data: ds.map((d) => `${d}-ті`), ...axisCommon(), splitLine: { show: false }, splitArea: { show: false } },
     yAxis: { type: "category", data: gs, inverse: true, ...axisCommon(), axisLabel: { color: C.text2, fontSize: 13 }, splitLine: { show: false } },
     visualMap: { min: +(avgA - 1.5).toFixed(1), max: +(avgA + 1.5).toFixed(1), dimension: 2, orient: "horizontal", left: "center", bottom: 0, itemHeight: 160, itemWidth: 10, calculable: false, text: ["вище", "нижче"], textStyle: { color: C.text2 }, inRange: { color: [C.lo, C.mid, C.hi] } },
-    series: [{ type: "heatmap", data, itemStyle: { borderColor: C.surface, borderWidth: 2, borderRadius: 4 }, label: { show: true, color: C.text, fontSize: 11, formatter: (p) => fmt1(p.data[2]) }, emphasis: { itemStyle: { borderColor: C.text, borderWidth: 1 } } }],
+    series: [{ type: "heatmap", data, itemStyle: { borderColor: C.surface, borderWidth: 2 }, label: { show: true, fontSize: 12, formatter: (p) => fmt1(p.value[2]) }, emphasis: { itemStyle: { borderColor: C.text, borderWidth: 1 } } }],
   }, true);
 
   const all = groupBy(T, (t) => t.g).sort((a, b) => b.n - a.n);
   chart("chTreemap").setOption({
     tooltip: tooltip({ formatter: (p) => { const d = p.data; return d.tid ? `<b>${esc(d.name)}</b><br>ваша оцінка ${d.r}` : `<b>${esc(p.name)}</b><br>${pl(d.value, W_TITLE)} · середня ${fmt1(d.avg)}`; } }),
-    series: [{ type: "treemap", roam: false, nodeClick: "zoomToNode", leafDepth: 1, top: 4, left: 0, right: 0, bottom: 28, visibleMin: 300,
+    series: [{ type: "treemap", roam: false, drillDownIcon: "", nodeClick: "zoomToNode", leafDepth: 1, top: 4, left: 0, right: 0, bottom: 28, visibleMin: 300,
       breadcrumb: { bottom: 0, height: 20, itemStyle: { color: C.surface2, borderColor: C.border, textStyle: { color: C.text } }, emphasis: { itemStyle: { color: C.grid } } },
       label: { color: "#fff", fontSize: 13, lineHeight: 17, formatter: (p) => p.data.tid ? p.name : `${p.name}\n${p.value}` },
       upperLabel: { show: false },
-      itemStyle: { borderColor: C.surface, borderWidth: 2, gapWidth: 2, borderRadius: 4 },
-      data: all.map((g) => ({ name: g.k, value: g.n, avg: g.avg, itemStyle: { color: colorScale(g.avg, avgA - 1, avgA + 1) },
-        children: [...g.items].sort((a, b) => b.r - a.r).map((t) => ({ name: t.t, value: 1, tid: t.id, r: t.r, itemStyle: { color: colorScale(t.r, avgA - 3, avgA + 3) } })) })) }],
+      itemStyle: { borderColor: C.surface, borderWidth: 2, gapWidth: 2 },
+      data: all.map((g) => ({ name: g.k, value: g.n, avg: g.avg, itemStyle: { color: colorScale(g.avg, avgA - 1, avgA + 1) }, label: { color: ink(colorScale(g.avg, avgA - 1, avgA + 1)) },
+        children: [...g.items].sort((a, b) => b.r - a.r).map((t) => ({ name: t.t, value: 1, tid: t.id, r: t.r, itemStyle: { color: colorScale(t.r, avgA - 3, avgA + 3) }, label: { color: ink(colorScale(t.r, avgA - 3, avgA + 3)) } })) })) }],
   }, true);
   chart("chTreemap").off("click"); chart("chTreemap").on("click", (p) => p.data?.tid && openTitle(p.data.tid));
 
@@ -777,7 +784,7 @@ function renderCompare() {
     tooltip: tooltip({ trigger: "item", formatter: (p) => { const g = show[p.dataIndex]; return `<b>${esc(label(g.k))}</b> · ${pl(g.n, W_TITLE)}<br>Ви: <b>${fmt1(g.avg)}</b> · IMDb: <b>${fmt1(g.im)}</b><br>Різниця: <b>${signed(g.d)}</b>`; } }),
     xAxis: { type: "value", ...axisCommon(), axisLine: { show: false }, axisLabel: { color: C.muted, formatter: (v) => signed(v) } },
     yAxis: { type: "category", data: show.map((g) => label(g.k)), ...axisCommon(), axisLabel: { color: C.text2, fontSize: 12.5 }, axisLine: { show: false }, splitLine: { show: false } },
-    series: [{ type: "bar", barMaxWidth: 16, data: show.map((g) => ({ value: +g.d.toFixed(2), itemStyle: { color: colorScale(g.d, -1, 1), borderRadius: g.d >= 0 ? [0, 4, 4, 0] : [4, 0, 0, 4] } })),
+    series: [{ type: "bar", barMaxWidth: 16, data: show.map((g) => ({ value: +g.d.toFixed(2), itemStyle: { color: colorScale(g.d, -1, 1) } })),
       label: { show: true, position: "right", color: C.text2, fontSize: 11.5, formatter: (p) => signed(p.value) },
       markLine: { silent: true, symbol: "none", lineStyle: { color: C.axis, type: "solid" }, label: { show: false }, data: [{ xAxis: 0 }] } }],
   }, true);
@@ -814,7 +821,7 @@ function renderPeopleChart(list) {
 // ---------- Тандеми ----------
 function duoLi(a, b, g, i) {
   const av = (p) => { const [n, img] = person(p); return `<span class="av">${img ? `<img src="${IMG}w92${img}" alt="" loading="lazy">` : ""}</span>`; };
-  return `<li><span class="i">${i + 1}</span><span class="duo">${av(a)}${av(b)}<span class="names"><span class="pl" data-pid="${a}">${esc(person(a)[0])}</span><br><span class="pl" data-pid="${b}">${esc(person(b)[0])}</span></span></span><span class="cnt">${g.n}</span>${badge(g.avg, true)}</li>`;
+  return `<li><span class="i">${i + 1}</span><span class="duo">${av(a)}${av(b)}<span class="names"><span class="pl" role="button" tabindex="0" data-pid="${a}">${esc(person(a)[0])}</span><br><span class="pl" role="button" tabindex="0" data-pid="${b}">${esc(person(b)[0])}</span></span></span><span class="cnt">${g.n}</span>${badge(g.avg, true)}</li>`;
 }
 function renderDuos() {
   const render = (sel, keysOf) => {
@@ -862,7 +869,7 @@ $("#dice").onclick = () => { const pool = T.filter((t) => t.r >= 9); if (pool.le
 
 // ---------- Навігація ----------
 const navLinks = [...document.querySelectorAll("#nav a")];
-const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-130px 0px -60% 0px" });
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-125px 0px -60% 0px" });
 document.querySelectorAll("main section").forEach((s) => io.observe(s));
 
 function renderAll() {
@@ -870,7 +877,7 @@ function renderAll() {
   renderOverview(); renderCharts(); renderMoreRatings(); renderActivity(); renderYears(); renderGenreExtras(); renderCompare(); renderDecades();
   renderPeople(); renderDuos(); renderFranchises(); renderMoney(); renderBest(); renderDisagree(); renderRuntimeExtras(); renderTable();
 }
-$("#yearLink").textContent = `Мій ${D.titles.reduce((m, t) => t.d > m ? t.d : m, "").slice(0, 4)} →`;
+$("#yearLink").textContent = `Мій ${D.titles.reduce((m, t) => t.d > m ? t.d : m, "").slice(0, 4)}`;
 renderChips(); renderRoleSeg(); fillFilters(); renderAll();
 </script>
 </body>

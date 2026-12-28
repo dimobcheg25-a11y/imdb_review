@@ -63,8 +63,7 @@ function css(name) { return getComputedStyle(document.documentElement).getProper
 let C = {};
 function readColors() {
   C = { text: css("--text"), text2: css("--text-2"), muted: css("--muted"), grid: css("--grid"), axis: css("--axis"), surface: css("--surface"), surface2: css("--surface-2"),
-    s1: css("--s1"), s2: css("--s2"), s3: css("--s3"), border: css("--border"), seq: css("--seq").split(",").map((s) => s.trim()), lo: css("--div-lo"), mid: css("--div-mid"), hi: css("--div-hi"),
-    good: css("--good"), midR: css("--mid"), bad: css("--bad") };
+    s1: css("--s1"), s2: css("--s2"), s3: css("--s3"), border: css("--border"), seq: css("--seq").split(",").map((s) => s.trim()), lo: css("--div-lo"), mid: css("--div-mid"), hi: css("--div-hi") };
 }
 function applyTheme(t) {
   if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
@@ -81,12 +80,12 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => rend
 // ---------- ECharts ----------
 const charts = {};
 function chart(id) {
-  if (!charts[id]) charts[id] = echarts.init(document.getElementById(id), null, { renderer: "svg" });
+  if (!charts[id]) charts[id] = echarts.init(document.getElementById(id), { textStyle: { fontFamily: css("--font") } }, { renderer: "svg" });
   return charts[id];
 }
 window.addEventListener("resize", () => Object.values(charts).forEach((c) => c.resize()));
 function tooltip(extra = {}) {
-  return { backgroundColor: C.surface, borderColor: C.axis, borderWidth: 1, textStyle: { color: C.text, fontSize: 13 }, extraCssText: "border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);", confine: true, ...extra };
+  return { backgroundColor: C.surface, borderColor: C.axis, borderWidth: 1, textStyle: { color: C.text, fontSize: 13 }, extraCssText: "border-radius:3px;box-shadow:none;", confine: true, ...extra };
 }
 const axisCommon = () => ({ axisLine: { lineStyle: { color: C.axis } }, axisTick: { show: false }, axisLabel: { color: C.muted, fontSize: 12 }, splitLine: { lineStyle: { color: C.grid } } });
 function colorScale(v, lo, hi) {
@@ -98,6 +97,8 @@ function mix(a, b, t) {
   const pa = hex(a), pb = hex(b);
   return "#" + pa.map((x, i) => Math.round(x + (pb[i] - x) * t).toString(16).padStart(2, "0")).join("");
 }
+// Колір підпису, що читається на заливці bg.
+function ink(bg) { const [r, g, b] = hex(bg).map((x) => (x /= 255) <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b > .18 ? "#171717" : "#ffffff"; }
 function hex(h) { h = h.replace("#", ""); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); }
 
 // ---------- Агрегації ----------
@@ -120,21 +121,21 @@ const colName = (i) => D.collections[i].replace(/\s*[|(:–-]?\s*(колекці
 
 // ---------- Постери ----------
 function pcard(t, extra) {
-  return `<div class="pcard" data-id="${t.id}"><div class="img">${t.p ? poster(t.p) : `<div class="noimg">${esc(t.t)}</div>`}${badge(t.r)}${extra ? `<span class="extra">${extra}</span>` : ""}</div><div class="t">${esc(t.t)}</div><div class="y">${t.y || ""} · ${esc(t.cats)}</div></div>`;
+  return `<div class="pcard" role="button" tabindex="0" data-id="${t.id}"><div class="img">${t.p ? poster(t.p) : `<div class="noimg">${esc(t.t)}</div>`}${badge(t.r)}${extra ? `<span class="extra">${extra}</span>` : ""}</div><div class="t">${esc(t.t)}</div><div class="y">${t.y || ""} · ${esc(t.cats)}</div></div>`;
 }
 
 // ---------- Модальні вікна ----------
 const dlg = $("#dlg");
 dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 function plist(ids, limit) {
-  return (ids || []).slice(0, limit).map((i) => `<span class="pl" data-pid="${i}">${esc(person(i)[0])}</span>`).join(", ");
+  return (ids || []).slice(0, limit).map((i) => `<span class="pl" role="button" tabindex="0" data-pid="${i}">${esc(person(i)[0])}</span>`).join(", ");
 }
 function openTitle(id) {
   const t = byId.get(id); if (!t) return;
   const kv = (k, v) => v ? `<div class="kv"><b>${k}:</b> ${v}</div>` : "";
   $("#dlgBody").innerHTML = `<div class="dlg-title"><div class="pimg">${t.p ? `<img src="${IMG}w342${t.p}" alt="">` : ""}</div><div>
     <h2>${esc(t.t)}</h2>${t.ot && t.ot !== t.t ? `<div class="orig">${esc(t.ot)}</div>` : ""}
-    <div class="facts"><span>Моя оцінка ${badge(t.r)}</span>${t.ir ? `<span class="imdb">${fmt1(t.ir)} · ${fmtN(t.v)} гол.</span>` : ""}<span style="color:var(--muted)">оцінено ${fmtDate(t.d)}</span></div>
+    <div class="facts"><span>Ваша оцінка ${badge(t.r)}</span>${t.ir ? `<span class="imdb">${fmt1(t.ir)} · ${fmtN(t.v)} гол.</span>` : ""}<span style="color:var(--muted)">оцінено ${fmtDate(t.d)}</span></div>
     ${kv("Рік", t.y)}${kv("Тип", esc(t.cats))}${kv("Жанри", esc(t.g.join(", ")))}
     ${kv("Країни", t.c.map((c) => flag(c) + esc(country(c))).join(", "))}${kv("Мова", t.l ? esc(language(t.l)) : "")}
     ${kv("Тривалість", t.rt ? `${t.rt} хв${SERIES.has(t.cat) ? " (серія)" : ""}` : "")}
@@ -144,7 +145,7 @@ function openTitle(id) {
     ${kv("У ролях", plist(t.cast, 12))}
     ${kv("Франшиза", t.col != null ? esc(colName(t.col)) : "")}
     ${t.ov ? `<p class="ov">${esc(t.ov)}</p>` : ""}
-    <div class="links"><a href="https://www.imdb.com/title/${t.id}/" target="_blank" rel="noopener">Відкрити на IMDb ↗</a></div>
+    <div class="links"><a href="https://www.imdb.com/title/${t.id}/" target="_blank" rel="noopener">Відкрити на IMDb</a></div>
   </div></div>`;
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
@@ -155,16 +156,16 @@ function openPerson(pid) {
   const roles = ROLES.map((r) => ({ r, items: D.titles.filter((t) => (t[r.k] || []).includes(pid) && !(r.noSeries && SERIES.has(t.cat))) })).filter((x) => x.items.length);
   const all = [...new Set(roles.flatMap((x) => x.items))];
   const avg = mean(all.map((t) => t.r));
-  $("#dlgBody").innerHTML = `<div class="person-head"><div class="ph">${img ? `<img src="${IMG}w185${img}" alt="">` : `<div class="initials" style="font-size:26px">${esc(initials(name))}</div>`}</div>
-    <div><h2>${esc(name)}</h2><div class="facts" style="margin:4px 0">${pl(all.length, W_TITLE)} · середня оцінка ${badge(avg, true)}${all.some((t) => t.ir != null) ? ` · IMDb ${fmt1(mean(all.filter((t) => t.ir != null).map((t) => t.ir)))}` : ""}</div></div></div>
-    ${all.length > 1 ? `<div class="hint" style="margin:0">Синя лінія — ваші оцінки за роком виходу, помаранчеві точки — IMDb. Клік відкриває тайтл.</div><div class="mini-chart" id="personChart"></div>` : ""}
-    ${roles.map(({ r, items }) => `<h3 style="margin:18px 0 10px">${r.label} · ${items.length}</h3><div class="posters-grid">${items.sort((a, b) => b.r - a.r || (b.y || 0) - (a.y || 0)).map((t) => pcard(t)).join("")}</div>`).join("")}`;
+  $("#dlgBody").innerHTML = `<div class="person-head"><div class="ph">${img ? `<img src="${IMG}w185${img}" alt="">` : `<div class="initials">${esc(initials(name))}</div>`}</div>
+    <div><h2>${esc(name)}</h2><div class="facts">${pl(all.length, W_TITLE)} · середня оцінка ${badge(avg, true)}${all.some((t) => t.ir != null) ? ` · IMDb ${fmt1(mean(all.filter((t) => t.ir != null).map((t) => t.ir)))}` : ""}</div></div></div>
+    ${all.length > 1 ? `<div class="hint">Лінія показує ваші оцінки за роком виходу, жовті точки — IMDb. Клік відкриває тайтл.</div><div class="mini-chart" id="personChart"></div>` : ""}
+    ${roles.map(({ r, items }) => `<h3>${r.label} · ${items.length}</h3><div class="posters-grid">${items.sort((a, b) => b.r - a.r || (b.y || 0) - (a.y || 0)).map((t) => pcard(t)).join("")}</div>`).join("")}`;
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
   if (personChart) { personChart.dispose(); personChart = null; }
   const el = document.getElementById("personChart");
   if (el) {
-    personChart = echarts.init(el, null, { renderer: "svg" });
+    personChart = echarts.init(el, { textStyle: { fontFamily: css("--font") } }, { renderer: "svg" });
     const pts = all.filter((t) => t.y).sort((a, b) => a.y - b.y);
     personChart.setOption({
       grid: { left: 30, right: 10, top: 10, bottom: 24 },
@@ -182,6 +183,11 @@ function openPerson(pid) {
 document.addEventListener("click", (e) => {
   const p = e.target.closest("[data-pid]"); if (p) { openPerson(+p.dataset.pid); return; }
   const t = e.target.closest("[data-id]"); if (t) openTitle(t.dataset.id);
+});
+
+// Картки, рядки й заголовки таблиць працюють і з клавіатури.
+document.addEventListener("keydown", (e) => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-id], [data-pid], th[data-k]")) { e.preventDefault(); e.target.click(); }
 });
 
 // ---------- Оновлення даних ----------
@@ -226,7 +232,7 @@ async function uploadCsv(file) {
     if (job.state !== "done") throw new Error(`Не вдалося оновити, старі оцінки збережено. ${job.error || ""}`);
     updateMsg(`<b>Готово.</b> ${pl(job.added, W_NEW)}, змінено — ${fmtN(job.changed)}, зникло — ${fmtN(job.removed)}. Усього у файлі ${fmtN(job.total)}.
       ${job.failed ? `<p class="upd-msg err">Для ${fmtN(job.failed)} не вдалося отримати дані з TMDB (постери, акторів). Завантажте цей самий файл ще раз пізніше.</p>` : ""}
-      <p><button class="top-link accent" onclick="location.reload()">Показати оновлений дашборд</button></p>`);
+      <p><button class="more-btn" onclick="location.reload()">Показати оновлений дашборд</button></p>`);
   } catch (e) {
     updateMsg(esc(e instanceof TypeError ? "Сервер не відповідає. Перевірте, чи відкрите вікно dashboard.cmd." : e.message), true);
   } finally { updating = false; }
