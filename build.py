@@ -26,6 +26,10 @@ TYPES = {
     "TV Short": "ТВ-короткометражка", "Video Game": "Відеогра", "Music Video": "Кліп",
     "Podcast Series": "Подкаст", "Podcast Episode": "Епізод подкасту",
 }
+# Назви, які в TMDB записані невдало: показуємо як на постері.
+TITLE_FIXES = {
+    "tt6741278": "Невразливий",  # у TMDB «НЕПЕРЕМОЖНИЙ»
+}
 # Українські студії радянського часу: їхні фільми не приховуємо.
 UA_STUDIOS = ("dovzhenko", "kyivnaukfilm", "kievnauchfilm", "odesa", "odessa", "ukranimafilm", "ukrtelefilm", "yalta")
 
@@ -113,7 +117,7 @@ def main():
             genres_en = [g.strip() for g in row["Genres"].split(",") if g.strip()]
             t = {
                 "id": imdb_id,
-                "t": tm.get("title") or row["Title"],
+                "t": TITLE_FIXES.get(imdb_id) or tm.get("title") or row["Title"],
                 "ot": row["Original Title"],
                 "y": num(row["Year"], int),
                 "r": int(row["Your Rating"]),

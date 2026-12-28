@@ -54,6 +54,17 @@
     <button class="more-btn" id="seasonsMore"></button>
   </section>
 
+  <section id="best">
+    <h2 id="bestTitle"></h2>
+    <p class="sub">Оберіть по три тайтли в кожній категорії й створіть картинки для Telegram. Спершу стоять ваші найвищі оцінки, за однакових вище той, у кого більший рейтинг IMDb.</p>
+    <div class="toolbar"><div class="seg" id="bestSeg"></div></div>
+    <p class="hint" id="bestHint"></p>
+    <div class="posters-grid picks" id="bestGrid"></div>
+    <button class="more-btn" id="bestMore"></button>
+    <div class="best-foot"><button class="more-btn primary" id="bestMake">Створити картинки</button><button class="more-btn" id="bestSave" hidden>Завантажити всі</button><span class="hint" id="bestMsg" role="status"></span></div>
+    <div class="shots" id="bestShots"></div>
+  </section>
+
   <section id="list">
     <h2 id="listTitle">Усі оцінки</h2>
     <p class="sub">Новинка вперше вийшла цього року. Новий сезон з’явився в серіалу, що почався раніше. Дати виходу з TMDB.</p>
@@ -151,7 +162,8 @@ function selectYear() {
   document.title = `Мій ${state.year}`;
   $("#pageTitle").textContent = `Мій ${state.year}`;
   $("#listTitle").textContent = `Усе за ${state.year}`;
-  renderYearSeg(); renderSeasons(); renderAll();
+  best.shown = 16; dropShots();
+  renderYearSeg(); renderSeasons(); renderBest(); renderAll();
 }
 
 // ---------- Нові сезони серіалів, оцінених раніше ----------
@@ -200,6 +212,129 @@ $("#seasonsGrid").addEventListener("click", async (e) => {
     $("#seasonsErr").textContent = "Не вдалося зберегти позначку. Перевірте, чи відкрите вікно dashboard.cmd.";
   }
 });
+
+// ---------- Топ-3 і картинки для Telegram ----------
+const TOPS = [
+  { k: "movie", label: "Фільми", one: "Найкращий фільм", many: "Найкращі фільми", file: "filmy", has: (t) => t.nov.kind === "new" && t.cat === "movie" },
+  { k: "cartoon", label: "Мультфільми", one: "Найкращий мультфільм", many: "Найкращі мультфільми", file: "multfilmy", has: (t) => t.nov.kind === "new" && t.cat === "cartoon" },
+  { k: "series", label: "Нові серіали", one: "Найкращий новий серіал", many: "Найкращі нові серіали", file: "serialy", has: (t) => t.nov.kind === "new" && SERIES.has(t.cat) },
+  { k: "season", label: "Продовження серіалів", one: "Найкраще продовження", many: "Найкращі продовження", file: "prodovzhennia", has: (t) => t.nov.kind === "season" },
+];
+const CHANNEL = { name: "What I watched?", link: "t.me/whatiwatched1" };  // підпис унизу картинок
+const best = { tab: "movie", shown: 16, shots: [], run: 0 };
+let PICKS = {};  // {рік: {категорія: [id за місцями]}}, лише те, що ви змінили самі
+try { PICKS = JSON.parse(localStorage.getItem("top3")) || {}; } catch {}
+const topList = (c) => Y.filter(c.has).sort((a, b) => b.r - a.r || (b.ir || 0) - (a.ir || 0));
+function topPicks(c) {
+  const list = topList(c), saved = PICKS[state.year]?.[c.k];
+  return saved ? saved.map((id) => list.find((t) => t.id === id)).filter(Boolean) : list.slice(0, 3);
+}
+const topPoster = (t) => (t.nov.kind === "season" && t.nov.seasons.at(-1)[3]) || t.p;
+function dropShots() {
+  best.run++; best.shots.forEach((s) => URL.revokeObjectURL(s.url)); best.shots = [];
+  $("#bestShots").innerHTML = ""; $("#bestSave").hidden = true; $("#bestMsg").textContent = "";
+}
+function renderBest() {
+  const cats = TOPS.filter((c) => Y.some(c.has));
+  $("#best").hidden = !cats.length; if (!cats.length) return;
+  const c = cats.find((x) => x.k === best.tab) || cats[0], list = topList(c), picks = topPicks(c);
+  $("#bestTitle").textContent = `Найкраще за ${state.year}`;
+  $("#bestSeg").innerHTML = cats.map((x) => `<button data-v="${x.k}" aria-pressed="${x === c}">${x.label} <span class="n">${topPicks(x).length} з 3</span></button>`).join("");
+  $("#bestHint").textContent = picks.length < 3 && list.length > picks.length ? "Натисніть на постер, щоб додати його на наступне місце." : "Щоб замінити тайтл, натисніть на вибраний постер, а потім на новий. Перше місце на картинці найбільше.";
+  $("#bestGrid").innerHTML = list.slice(0, best.shown).map((t) => {
+    const i = picks.indexOf(t), p = topPoster(t);
+    return `<button class="pick" data-pick="${t.id}" aria-pressed="${i >= 0}" aria-label="${esc(t.t)}${i >= 0 ? `, ${i + 1} місце` : ""}"${i < 0 && picks.length >= 3 ? " disabled" : ""}><span class="img">${p ? poster(p) : `<span class="noimg">${esc(t.t)}</span>`}${i >= 0 ? `<span class="place">${i + 1}</span>` : ""}</span>
+      <span class="t">${esc(t.t)}</span><span class="y">${t.nov.kind === "season" ? `${seasonText(t.nov.seasons)}, серіал ` : "ваша "}${t.r}${t.ir ? `, IMDb ${fmt1(t.ir)}` : ""}</span></button>`;
+  }).join("");
+  const left = list.length - best.shown;
+  $("#bestMore").hidden = left <= 0; $("#bestMore").textContent = `Показати ще (${left})`;
+  $("#bestMake").disabled = !cats.some((x) => topPicks(x).length);
+}
+$("#bestSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; best.tab = b.dataset.v; best.shown = 16; renderBest(); $(`#bestSeg [data-v="${best.tab}"]`).focus({ preventScroll: true }); });
+$("#bestMore").onclick = () => { best.shown = Infinity; renderBest(); };
+$("#bestGrid").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-pick]"); if (!b) return;
+  const id = b.dataset.pick, c = TOPS.find((x) => x.k === $('#bestSeg [aria-pressed="true"]').dataset.v), ids = topPicks(c).map((t) => t.id);
+  (PICKS[state.year] ??= {})[c.k] = ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id].slice(0, 3);
+  try { localStorage.setItem("top3", JSON.stringify(PICKS)); } catch {}
+  dropShots(); renderBest();
+  $(`[data-pick="${id}"]`)?.focus({ preventScroll: true });
+});
+
+async function loadPoster(p) {
+  if (!p) return null;
+  try { const r = await fetch(`${IMG}w780${p}`); return r.ok ? await createImageBitmap(await r.blob()) : null; } catch { return null; }
+}
+// Скорочує текст до ширини: спершу зменшує шрифт, потім обрізає.
+function fitText(g, text, width, size, min, weight) {
+  const font = (s) => { g.font = `${weight} ${s}px "Golos Text", "Segoe UI", sans-serif`; };
+  for (font(size); size > min && g.measureText(text).width > width; font(size)) size--;
+  if (g.measureText(text).width <= width) return text;
+  while (text && g.measureText(text + "…").width > width) text = text.slice(0, -1);
+  return text.trimEnd() + "…";
+}
+// Постери впритул: перше місце велике, друге й третє стосом праворуч. Під ними підписи.
+async function drawTop(c, picks) {
+  const W = 1080, M = 64, GAP = 24, TOP = 188, ROW = 62, n = picks.length;
+  const boxes = n === 1 ? [[228, 624]] : n === 2 ? [[M, 464], [M + 464 + GAP, 464]] : [[M, 624], [M + 624 + GAP, 304], [M + 624 + GAP, 304, 456 + GAP]];
+  const bottom = TOP + Math.max(...boxes.map(([, w, dy = 0]) => w * 1.5 + dy));
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = bottom + 40 + n * ROW + 122;
+  const g = cv.getContext("2d");
+  const imgs = await Promise.all(picks.map((t) => loadPoster(topPoster(t))));
+  g.fillStyle = "#141414"; g.fillRect(0, 0, W, cv.height);
+  g.textBaseline = "alphabetic"; g.imageSmoothingQuality = "high";
+  g.font = '500 60px "Golos Text", "Segoe UI", sans-serif';
+  const yearW = g.measureText(String(state.year)).width;
+  g.fillStyle = "#969696"; g.fillText(String(state.year), W - M - yearW, 126);
+  g.fillStyle = "#ededed"; g.fillText(fitText(g, n === 1 ? c.one : c.many, W - 2 * M - yearW - 32, 60, 40, 600), M, 126);
+  picks.forEach((t, i) => {
+    const [x, w, dy = 0] = boxes[i], y = TOP + dy, h = w * 1.5, im = imgs[i];
+    if (im) {
+      const k = Math.max(w / im.width, h / im.height), sw = w / k, sh = h / k;
+      g.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w, h);
+    } else {
+      g.fillStyle = "#232323"; g.fillRect(x, y, w, h);
+      g.fillStyle = "#bdbdbd"; g.fillText(fitText(g, t.t, w - 48, 40, 22, 500), x + 24, y + h / 2);
+    }
+    if (n > 1) {
+      g.fillStyle = "rgba(15,15,15,.88)"; g.fillRect(x, y, 60, 60);
+      g.fillStyle = "#ffffff"; g.font = '600 34px "Golos Text", "Segoe UI", sans-serif'; g.textAlign = "center"; g.fillText(String(i + 1), x + 30, y + 42); g.textAlign = "left";
+    }
+    // Оцінка на IMDb одна на весь серіал, тож біля продовження пишемо сезон, а не бал.
+    const right = c.k === "season" ? seasonText(t.nov.seasons).toLowerCase() : `${t.r}/10`, ty = bottom + 40 + i * ROW + 42;
+    g.font = '500 34px "Golos Text", "Segoe UI", sans-serif';
+    const rw = g.measureText(right).width, lx = n > 1 ? M + 48 : M;
+    g.fillStyle = "#bdbdbd"; g.fillText(right, W - M - rw, ty);
+    if (n > 1) { g.fillStyle = "#969696"; g.fillText(String(i + 1), M, ty); }
+    g.fillStyle = "#ededed"; g.fillText(fitText(g, t.t, W - M - rw - 32 - lx, 36, 26, 500), lx, ty);
+  });
+  const fy = cv.height - 52;
+  g.fillStyle = "#303030"; g.fillRect(M, fy - 54, W - 2 * M, 2);
+  g.font = '600 30px "Golos Text", "Segoe UI", sans-serif'; g.fillStyle = "#ededed"; g.fillText(CHANNEL.name, M, fy);
+  g.font = '500 30px "Golos Text", "Segoe UI", sans-serif'; g.fillStyle = "#969696"; g.fillText(CHANNEL.link, W - M - g.measureText(CHANNEL.link).width, fy);
+  const blob = await new Promise((ok) => cv.toBlob(ok, "image/png"));
+  return { c, url: URL.createObjectURL(blob), name: `${state.year}-${c.file}.png`, w: cv.width, h: cv.height, missing: picks.filter((_, i) => !imgs[i]).map((t) => t.t) };
+}
+function saveShot(s) { const a = document.createElement("a"); a.href = s.url; a.download = s.name; document.body.append(a); a.click(); a.remove(); }
+$("#bestMake").onclick = async () => {
+  dropShots();
+  const run = best.run, jobs = TOPS.map((c) => [c, topPicks(c)]).filter(([, p]) => p.length);
+  $("#bestMake").disabled = true; $("#bestMsg").textContent = "Створюю картинки…";
+  try {
+    const text = jobs.flatMap(([c, p]) => [c.many, c.one, ...p.map((t) => t.t)]).join("") + CHANNEL.name + CHANNEL.link + "0123456789/…сезони–";
+    await Promise.all([500, 600].map((w) => document.fonts.load(`${w} 40px "Golos Text"`, text).catch(() => {})));
+    const shots = await Promise.all(jobs.map(([c, p]) => drawTop(c, p)));
+    if (run !== best.run) { shots.forEach((s) => URL.revokeObjectURL(s.url)); return; }
+    best.shots = shots;
+    $("#bestShots").innerHTML = shots.map((s, i) => `<figure><img src="${s.url}" width="${s.w}" height="${s.h}" alt="${s.c.many} ${state.year}"><button class="more-btn" data-shot="${i}">Завантажити</button></figure>`).join("");
+    $("#bestSave").hidden = shots.length < 2;
+    const miss = shots.flatMap((s) => s.missing);
+    $("#bestMsg").textContent = miss.length ? `Не завантажилися постери: ${miss.join(", ")}. Перевірте інтернет і створіть картинки ще раз.` : "";
+  } catch { if (run === best.run) $("#bestMsg").textContent = "Не вдалося створити картинки. Спробуйте ще раз."; }
+  finally { $("#bestMake").disabled = false; }
+};
+$("#bestShots").addEventListener("click", (e) => { const b = e.target.closest("[data-shot]"); if (b) saveShot(best.shots[b.dataset.shot]); });
+$("#bestSave").onclick = async () => { for (const s of [...best.shots]) { saveShot(s); await new Promise((ok) => setTimeout(ok, 300)); } };
 
 // ---------- Фільтри ----------
 function inCat(t) { return state.cat === "all" || t.cat === state.cat; }
