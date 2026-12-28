@@ -156,22 +156,29 @@ function selectYear() {
 
 // ---------- Нові сезони серіалів, оцінених раніше ----------
 // IMDb зберігає одну оцінку на серіал, тож перегляд нового сезону позначаємо вручну.
-const isWatched = (t) => (WATCHED[t.id] || []).includes(state.year);
+// Хто бачив пізніший сезон, бачив і попередні: позначка діє на свій рік і всі раніші, але не на пізніші.
+// Зберігаємо лише натиснуте, тож зняття позначки повертає раніші роки до попереднього стану.
+const watchedVia = (t) => (WATCHED[t.id] || []).filter((y) => y >= state.year).sort((a, b) => a - b)[0];
+const isWatched = (t) => watchedVia(t) != null;
 function seasonCandidates() {
-  return D.titles.filter((t) => SERIES.has(t.cat) && +t.d.slice(0, 4) < state.year && seasonsIn(t, state.year).length);
+  // Переоцінка на IMDb змінює дату оцінки, тож позначене лишаємо, навіть якщо оцінка тепер новіша за рік.
+  return D.titles.filter((t) => {
+    const rated = +t.d.slice(0, 4);
+    return SERIES.has(t.cat) && rated !== state.year && seasonsIn(t, state.year).length && (rated < state.year || isWatched(t));
+  });
 }
 const seasonText = (ss) => ss.length > 1 ? `Сезони ${ss[0][0]}–${ss.at(-1)[0]}` : `Сезон ${ss[0][0]}`;
 function renderSeasons() {
   const list = seasonCandidates().sort((a, b) => seasonsIn(b, state.year).at(-1)[1].localeCompare(seasonsIn(a, state.year).at(-1)[1]));
   $("#seasons").hidden = !list.length;
   const online = location.protocol !== "file:";
-  $("#seasonsSub").textContent = `Ці серіали ви оцінили раніше, а у ${state.year} в них вийшов новий сезон. Позначте переглянуті, і вони потраплять у статистику року.`
+  $("#seasonsSub").textContent = `Ці серіали ви оцінили раніше, а у ${state.year} в них вийшов новий сезон. Позначте переглянуті, і вони потраплять у статистику року. Сезони попередніх років зарахуються самі.`
     + (online ? "" : " Щоб змінювати позначки, відкрийте дашборд через dashboard.cmd.");
   $("#seasonsGrid").innerHTML = list.slice(0, state.seasonsShown).map((t) => {
-    const ss = seasonsIn(t, state.year), s = ss.at(-1), img = s[3] || t.p, on = isWatched(t);
+    const ss = seasonsIn(t, state.year), s = ss.at(-1), img = s[3] || t.p, via = watchedVia(t), on = via != null, implied = on && via !== state.year;
     return `<div class="season"><div class="open" role="button" tabindex="0" data-id="${t.id}"><div class="th">${img ? poster(img, "w92") : ""}</div>
-      <div><div class="nm">${esc(t.t)}</div><div class="y">${seasonText(ss)} · ${+s[1].slice(8)} ${MONTHS[+s[1].slice(5, 7) - 1]}</div></div></div>
-      <button class="mark" data-mark="${t.id}" aria-pressed="${on}" aria-label="Переглянуто: ${esc(t.t)}"${online ? "" : " disabled"}>${on ? "✓ Переглянуто" : "Переглянуто?"}</button></div>`;
+      <div><div class="nm">${esc(t.t)}</div><div class="y">${seasonText(ss)} · ${+s[1].slice(8)} ${MONTHS[+s[1].slice(5, 7) - 1]}${implied ? `<br>враховано, бо ви бачили сезон ${via} року` : ""}</div></div></div>
+      <button class="mark" data-mark="${t.id}" aria-pressed="${on}" aria-label="Переглянуто: ${esc(t.t)}"${online && !implied ? "" : " disabled"}>${on ? "✓ Переглянуто" : "Переглянуто?"}</button></div>`;
   }).join("");
   const left = list.length - state.seasonsShown;
   $("#seasonsMore").hidden = left <= 0;
